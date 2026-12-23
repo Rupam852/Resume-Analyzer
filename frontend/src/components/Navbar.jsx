@@ -53,10 +53,10 @@ const Navbar = () => {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-background/75 backdrop-blur-lg backdrop-saturate-150 border-b border-divider">
+    <header className="sticky top-3 z-40 w-full px-4 sm:px-6 lg:px-8 pointer-events-none">
       <nav
         aria-label="Primary navigation"
-        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4"
+        className="pointer-events-auto max-w-7xl mx-auto px-4 sm:px-5 h-15 rounded-2xl border border-divider bg-content1/80 backdrop-blur-lg backdrop-saturate-150 shadow-sm flex items-center justify-between gap-4"
       >
         {/* Brand */}
         <button
