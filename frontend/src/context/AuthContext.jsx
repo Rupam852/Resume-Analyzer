@@ -6,7 +6,14 @@ export const AuthContext = createContext();
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [token, setToken] = useState(localStorage.getItem('token') || null);
+  const [token, setToken] = useState(() => {
+    const urlToken = new URLSearchParams(window.location.search).get('token');
+    if (urlToken) {
+      localStorage.setItem('token', urlToken);
+      return urlToken;
+    }
+    return localStorage.getItem('token') || null;
+  });
   const [screen, setScreen] = useState(() => {
     const hasToken =
       localStorage.getItem('token') ||
@@ -23,15 +30,13 @@ export const AuthProvider = ({ children }) => {
 
   const API_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000';
 
-  // Detect Google OAuth redirect parameters on load
+  // Clean up OAuth redirect query parameters on load
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
     const oauthToken = urlParams.get('token');
     const oauthError = urlParams.get('error');
 
     if (oauthToken) {
-      localStorage.setItem('token', oauthToken);
-      setToken(oauthToken);
       window.history.replaceState({}, document.title, window.location.pathname);
     } else if (oauthError) {
       console.error('Google OAuth authentication failed:', oauthError);
