@@ -3,6 +3,16 @@ import jwt from 'jsonwebtoken';
 import prisma from '../config/db.js';
 import { getDailyCreditLimit, syncUserDailyCredits } from '../utils/creditManager.js';
 
+const BLOCKED_EMAIL_DOMAINS = new Set([
+  'mailinator.com',
+  'tempmail.com',
+  '10minutemail.com',
+  'guerrillamail.com',
+  'yopmail.com',
+  'throwawaymail.com',
+  'trashmail.com'
+]);
+
 /**
  * Register a new user.
  */
@@ -12,6 +22,21 @@ export async function register(req, res) {
 
     if (!name || !email || !password || !targetJobRole) {
       return res.status(400).json({ error: 'All fields (name, email, password, targetJobRole) are required' });
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(normalizedEmail)) {
+      return res.status(400).json({ error: 'Please enter a valid email address' });
+    }
+
+    const emailDomain = normalizedEmail.split('@')[1];
+    if (BLOCKED_EMAIL_DOMAINS.has(emailDomain)) {
+      return res.status(400).json({ error: 'Disposable email addresses are not allowed' });
+    }
+
+    if (password.length < 6) {
+      return res.status(400).json({ error: 'Password must be at least 6 characters long' });
     }
 
     const existingUser = await prisma.user.findUnique({
