@@ -1,10 +1,11 @@
 import React, { useState, useContext, useId } from 'react';
 import { AuthContext } from '../context/AuthContext.jsx';
-import { AlertCircle, LogIn, Mail, Lock } from 'lucide-react';
+import { AlertCircle, LogIn, Mail, Lock, Eye, EyeOff } from 'lucide-react';
 
 const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -100,19 +101,27 @@ const Login = () => {
               <input
                 id={passwordId}
                 name="password"
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 required
                 autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter your password"
                 disabled={loading}
-                className="heroui-input w-full bg-content2/50 border border-divider rounded-xl pl-10 pr-4 py-2.5 text-sm text-foreground placeholder-muted focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:opacity-50"
+                className="heroui-input w-full bg-content2/50 border border-divider rounded-xl pl-10 pr-11 py-2.5 text-sm text-foreground placeholder-muted focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:opacity-50"
               />
-              <p className="heroui-error-msg items-center gap-1.5 text-danger text-xs mt-1.5">
-                Password is required.
-              </p>
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-lg text-muted hover:text-foreground transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
             </div>
+            <p className="heroui-error-msg items-center gap-1.5 text-danger text-xs mt-1.5">
+              Password is required.
+            </p>
           </div>
 
           <button

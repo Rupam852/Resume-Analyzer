@@ -131,7 +131,8 @@ body {
   background-color: rgba(243, 18, 96, 0.06);
 }
 
-.heroui-input:user-invalid + .heroui-error-msg {
+.heroui-input:user-invalid + .heroui-error-msg,
+.relative:has(> .heroui-input:user-invalid) + .heroui-error-msg {
   display: flex;
 }
 
