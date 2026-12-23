@@ -136,7 +136,7 @@ const LandingPage = () => {
             <button
               type="button"
               onClick={() => navigate(user ? 'dashboard' : 'register')}
-              className="group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-sm sm:text-base font-semibold shadow-[0_6px_20px_0_rgba(0,111,238,0.35)] active:scale-[0.97] transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              className="group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-sm sm:text-base font-semibold shadow-sm active:scale-[0.97] transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               <FileSearch className="w-4 h-4" />
               <span>{user ? 'Open Analyzer' : 'Scan Your Resume'}</span>
@@ -376,7 +376,7 @@ const LandingPage = () => {
             <button
               type="button"
               onClick={() => navigate(user ? 'dashboard' : 'register')}
-              className="shrink-0 inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-semibold shadow-[0_6px_20px_0_rgba(0,111,238,0.35)] active:scale-[0.97] transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="shrink-0 inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-semibold shadow-sm active:scale-[0.97] transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <Clock className="w-4 h-4" />
               <span>{user ? 'Go to Dashboard' : 'Get Started Free'}</span>
