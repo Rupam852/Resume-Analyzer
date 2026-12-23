@@ -1,16 +1,17 @@
-import React, { useContext } from 'react';
+import React, { useContext, Suspense, lazy } from 'react';
 import { AuthProvider, AuthContext } from './context/AuthContext.jsx';
 import Navbar from './components/Navbar.jsx';
 import Footer from './components/Footer.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import LandingPage from './pages/LandingPage.jsx';
-import Login from './pages/Login.jsx';
-import Dashboard from './pages/Dashboard.jsx';
-import ResultsView from './pages/ResultsView.jsx';
-import TermsPage from './pages/TermsPage.jsx';
-import PrivacyPage from './pages/PrivacyPage.jsx';
-import ContactPage from './pages/ContactPage.jsx';
-import { DashboardSkeleton } from './components/Skeletons.jsx';
+import { DashboardSkeleton, ResultsSkeleton } from './components/Skeletons.jsx';
+
+const Login = lazy(() => import('./pages/Login.jsx'));
+const Dashboard = lazy(() => import('./pages/Dashboard.jsx'));
+const ResultsView = lazy(() => import('./pages/ResultsView.jsx'));
+const TermsPage = lazy(() => import('./pages/TermsPage.jsx'));
+const PrivacyPage = lazy(() => import('./pages/PrivacyPage.jsx'));
+const ContactPage = lazy(() => import('./pages/ContactPage.jsx'));
 
 function MainLayout() {
   const { screen, loading, token } = useContext(AuthContext);
@@ -23,7 +24,7 @@ function MainLayout() {
         {loading && token ? (
           <DashboardSkeleton />
         ) : (
-          <>
+          <Suspense fallback={screen === 'results' ? <ResultsSkeleton /> : <DashboardSkeleton />}>
             {screen === 'landing' && <LandingPage />}
             {(screen === 'login' || screen === 'register') && <Login />}
             {screen === 'terms' && <TermsPage />}
@@ -39,7 +40,7 @@ function MainLayout() {
                 <ResultsView />
               </ProtectedRoute>
             )}
-          </>
+          </Suspense>
         )}
       </div>
       {showFooter && <Footer />}
