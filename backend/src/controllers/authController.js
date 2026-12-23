@@ -146,14 +146,13 @@ export function googleRedirect(req, res) {
  * Google OAuth Callback handler.
  */
 export async function googleCallback(req, res) {
+  let frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
+  if (!frontendUrl.startsWith('http://') && !frontendUrl.startsWith('https://')) {
+    frontendUrl = `https://${frontendUrl}`;
+  }
+
   try {
     const { code } = req.query;
-    let frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
-    
-    // Automatically sanitize and ensure absolute URL protocol
-    if (!frontendUrl.startsWith('http://') && !frontendUrl.startsWith('https://')) {
-      frontendUrl = `https://${frontendUrl}`;
-    }
 
     if (!code) {
       return res.redirect(`${frontendUrl}/?error=Google auth authorization code was missing.`);
