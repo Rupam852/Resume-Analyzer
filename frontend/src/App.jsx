@@ -11,6 +11,7 @@ import ResultsView from './pages/ResultsView.jsx';
 import TermsPage from './pages/TermsPage.jsx';
 import PrivacyPage from './pages/PrivacyPage.jsx';
 import ContactPage from './pages/ContactPage.jsx';
+import { DashboardSkeleton } from './components/Skeletons.jsx';
 
 function MainLayout() {
   const { screen, loading, token } = useContext(AuthContext);
@@ -21,12 +22,7 @@ function MainLayout() {
       <Navbar />
       <div className="flex-grow flex flex-col">
         {loading && token ? (
-          <div className="flex-grow flex items-center justify-center bg-background text-foreground">
-            <div className="flex flex-col items-center gap-4">
-              <div className="h-9 w-9 animate-spin rounded-full border-3 border-primary border-t-transparent" />
-              <p className="text-xs font-medium text-muted">Restoring your session...</p>
-            </div>
-          </div>
+          <DashboardSkeleton />
         ) : (
           <>
             {screen === 'landing' && <LandingPage />}

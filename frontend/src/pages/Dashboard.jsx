@@ -16,6 +16,7 @@ import {
   ChevronRight,
   Zap
 } from 'lucide-react';
+import { HistoryListSkeleton } from '../components/Skeletons.jsx';
 
 const Dashboard = () => {
   const { token, getAuthHeaders, API_URL, user, navigate, updateUserCredits } = useContext(AuthContext);
@@ -435,10 +436,7 @@ const Dashboard = () => {
             </p>
 
             {fetchingHistory ? (
-              <div className="flex flex-col items-center justify-center py-14 text-xs text-muted">
-                <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent mb-3" />
-                Loading history...
-              </div>
+              <HistoryListSkeleton />
             ) : history.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-12 px-4 border border-dashed border-divider rounded-xl bg-content2/20 text-center">
                 <FileSpreadsheet className="w-8 h-8 text-muted mb-2.5" />

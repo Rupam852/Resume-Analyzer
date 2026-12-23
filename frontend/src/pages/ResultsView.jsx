@@ -14,6 +14,7 @@ import {
   CheckCircle2,
   XCircle
 } from 'lucide-react';
+import { ResultsSkeleton } from '../components/Skeletons.jsx';
 
 const ResultsView = () => {
   const { getAuthHeaders, API_URL, navigate, params } = useContext(AuthContext);
@@ -43,15 +44,7 @@ const ResultsView = () => {
   }, [id, API_URL]);
 
   if (loading) {
-    return (
-      <div className="flex-grow flex items-center justify-center bg-background text-foreground relative">
-        <div className="heroui-ambient" />
-        <div className="flex flex-col items-center gap-4 relative z-10">
-          <div className="h-9 w-9 animate-spin rounded-full border-3 border-primary border-t-transparent" />
-          <p className="text-xs font-medium text-muted">Loading evaluation report...</p>
-        </div>
-      </div>
-    );
+    return <ResultsSkeleton />;
   }
 
   if (error || !analysis) {

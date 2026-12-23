@@ -121,6 +121,34 @@ body {
   );
 }
 
+/* HeroUI Skeleton Shimmer */
+@keyframes heroui-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.heroui-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--heroui-content2) 25%,
+    var(--heroui-content3) 50%,
+    var(--heroui-content2) 75%
+  );
+  background-size: 200% 100%;
+  animation: heroui-shimmer 1.6s ease-in-out infinite;
+  border-radius: var(--radius-medium);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heroui-skeleton {
+    animation: none;
+  }
+}
+
 /* Modern Form Validation (:user-invalid / :user-valid) */
 .heroui-input {
   transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
