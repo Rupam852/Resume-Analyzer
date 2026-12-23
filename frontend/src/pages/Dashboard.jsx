@@ -195,15 +195,15 @@ const Dashboard = () => {
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
               Resume Analyzer
             </h1>
-            <p className="text-sm text-zinc-400 mt-1">
+            <p className="text-sm text-muted mt-1">
               Submit your resume and optionally match it against a target job description.
             </p>
           </div>
-          <div className="inline-flex items-center gap-2 self-start sm:self-auto px-3 py-1.5 rounded-full bg-content1 border border-divider text-xs text-zinc-300">
+          <div className="inline-flex items-center gap-2 self-start sm:self-auto px-3 py-1.5 rounded-full bg-content1 border border-divider text-xs text-subtle">
             <span className="w-2 h-2 rounded-full bg-success" />
             <span className="font-medium capitalize">{activeEngine.provider}</span>
-            <span className="text-zinc-500">·</span>
-            <span className="font-mono text-[11px] text-zinc-400">{activeEngine.model}</span>
+            <span className="text-muted">·</span>
+            <span className="font-mono text-[11px] text-muted">{activeEngine.model}</span>
           </div>
         </div>
 
@@ -233,7 +233,7 @@ const Dashboard = () => {
                     className={`relative py-2 px-3 rounded-lg text-xs sm:text-sm font-medium transition-all cursor-pointer flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                       selected
                         ? 'bg-content1 text-foreground shadow-sm border border-divider'
-                        : 'text-zinc-400 hover:text-foreground border border-transparent'
+                        : 'text-muted hover:text-foreground border border-transparent'
                     }`}
                   >
                     <Icon className={`w-4 h-4 ${selected ? 'text-primary' : ''}`} />
@@ -257,7 +257,7 @@ const Dashboard = () => {
               {/* Tab Panel 1: File Upload */}
               <div role="tabpanel" aria-labelledby={uploadTabId} hidden={activeTab !== 'upload'}>
                 <div className="space-y-2">
-                  <span className="block text-xs font-medium text-zinc-300">
+                  <span className="block text-xs font-medium text-subtle">
                     1. Resume File (PDF, JPG, PNG — Max 10MB)
                   </span>
 
@@ -278,7 +278,7 @@ const Dashboard = () => {
                     className={`border-2 border-dashed p-9 rounded-xl flex flex-col items-center justify-center cursor-pointer transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                       dragActive
                         ? 'border-primary bg-primary/10'
-                        : 'border-divider bg-content2/30 hover:border-zinc-500 hover:bg-content2/50'
+                        : 'border-divider bg-content2/30 hover:border-content4 hover:bg-content2/50'
                     }`}
                   >
                     <input
@@ -290,7 +290,7 @@ const Dashboard = () => {
                     />
 
                     <div className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-3.5 transition-colors ${
-                      dragActive || file ? 'bg-primary/15 text-primary' : 'bg-content2 text-zinc-400'
+                      dragActive || file ? 'bg-primary/15 text-primary' : 'bg-content2 text-muted'
                     }`}>
                       <Upload className="w-6 h-6" />
                     </div>
@@ -301,7 +301,7 @@ const Dashboard = () => {
                           <FileText className="w-4 h-4" />
                           {file.name}
                         </p>
-                        <p className="text-xs text-zinc-400 mt-1">
+                        <p className="text-xs text-muted mt-1">
                           {(file.size / (1024 * 1024)).toFixed(2)} MB · Ready to analyze
                         </p>
                       </div>
@@ -310,7 +310,7 @@ const Dashboard = () => {
                         <p className="text-sm font-medium text-foreground">
                           Drag and drop your resume here, or click to browse
                         </p>
-                        <p className="text-xs text-zinc-500 mt-1">
+                        <p className="text-xs text-muted mt-1">
                           Supports text-based PDFs and high-resolution images
                         </p>
                       </div>
@@ -322,7 +322,7 @@ const Dashboard = () => {
               {/* Tab Panel 2: Raw Text */}
               <div role="tabpanel" aria-labelledby={textTabId} hidden={activeTab !== 'text'}>
                 <div className="space-y-2">
-                  <label htmlFor={rawTextId} className="block text-xs font-medium text-zinc-300">
+                  <label htmlFor={rawTextId} className="block text-xs font-medium text-subtle">
                     1. Paste Resume Content
                   </label>
                   <textarea
@@ -331,7 +331,7 @@ const Dashboard = () => {
                     onChange={(e) => setRawResumeText(e.target.value)}
                     placeholder="Paste your resume text (contact info, experience, projects, education, skills)..."
                     rows={9}
-                    className="w-full bg-content2/40 border border-divider rounded-xl p-4 text-sm text-foreground placeholder-zinc-500 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-all resize-y"
+                    className="w-full bg-content2/40 border border-divider rounded-xl p-4 text-sm text-foreground placeholder-muted focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-all resize-y"
                   />
                 </div>
               </div>
@@ -339,7 +339,7 @@ const Dashboard = () => {
               {/* Tab Panel 3: Portfolio Link */}
               <div role="tabpanel" aria-labelledby={linkTabId} hidden={activeTab !== 'link'}>
                 <div className="space-y-2">
-                  <label htmlFor={portfolioId} className="block text-xs font-medium text-zinc-300">
+                  <label htmlFor={portfolioId} className="block text-xs font-medium text-subtle">
                     1. Portfolio Website URL
                   </label>
                   <input
@@ -348,9 +348,9 @@ const Dashboard = () => {
                     value={portfolioUrl}
                     onChange={(e) => setPortfolioUrl(e.target.value)}
                     placeholder="https://your-portfolio.com"
-                    className="w-full bg-content2/40 border border-divider rounded-xl px-4 py-3 text-sm text-foreground placeholder-zinc-500 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-all"
+                    className="w-full bg-content2/40 border border-divider rounded-xl px-4 py-3 text-sm text-foreground placeholder-muted focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-all"
                   />
-                  <p className="text-xs text-zinc-500">
+                  <p className="text-xs text-muted">
                     We will fetch readable bio, project descriptions, and work history from this page.
                   </p>
                 </div>
@@ -358,8 +358,8 @@ const Dashboard = () => {
 
               {/* Job Description */}
               <div className="space-y-2">
-                <label htmlFor={jobDescId} className="block text-xs font-medium text-zinc-300">
-                  2. Target Job Description <span className="text-zinc-500 font-normal">(Optional)</span>
+                <label htmlFor={jobDescId} className="block text-xs font-medium text-subtle">
+                  2. Target Job Description <span className="text-muted font-normal">(Optional)</span>
                 </label>
                 <textarea
                   id={jobDescId}
@@ -367,7 +367,7 @@ const Dashboard = () => {
                   onChange={(e) => setJobDescription(e.target.value)}
                   placeholder="Paste the job description or key requirements to compute a tailored ATS match score..."
                   rows={5}
-                  className="w-full bg-content2/40 border border-divider rounded-xl p-4 text-sm text-foreground placeholder-zinc-500 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-all resize-y"
+                  className="w-full bg-content2/40 border border-divider rounded-xl p-4 text-sm text-foreground placeholder-muted focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-all resize-y"
                 />
               </div>
 
@@ -391,22 +391,22 @@ const Dashboard = () => {
                 <h2 className="text-base font-semibold text-foreground">Recent Scans</h2>
               </div>
               {history.length > 0 && (
-                <span className="px-2 py-0.5 rounded-full bg-content2 text-zinc-300 text-xs font-medium tabular-nums">
+                <span className="px-2 py-0.5 rounded-full bg-content2 text-subtle text-xs font-medium tabular-nums">
                   {history.length}
                 </span>
               )}
             </div>
 
             {fetchingHistory ? (
-              <div className="flex flex-col items-center justify-center py-14 text-xs text-zinc-400">
+              <div className="flex flex-col items-center justify-center py-14 text-xs text-muted">
                 <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent mb-3" />
                 Loading history...
               </div>
             ) : history.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-12 px-4 border border-dashed border-divider rounded-xl bg-content2/20 text-center">
-                <FileSpreadsheet className="w-8 h-8 text-zinc-600 mb-2.5" />
-                <p className="text-sm font-medium text-zinc-300">No scans yet</p>
-                <p className="text-xs text-zinc-500 mt-1">
+                <FileSpreadsheet className="w-8 h-8 text-muted mb-2.5" />
+                <p className="text-sm font-medium text-subtle">No scans yet</p>
+                <p className="text-xs text-muted mt-1">
                   Your completed resume evaluations will appear here.
                 </p>
               </div>
@@ -415,7 +415,7 @@ const Dashboard = () => {
                 {history.map((item) => (
                   <div
                     key={item.id}
-                    className="p-3.5 rounded-xl border border-divider bg-content2/30 hover:bg-content2/60 hover:border-zinc-600 transition-all flex items-center justify-between gap-3 group"
+                    className="p-3.5 rounded-xl border border-divider bg-content2/30 hover:bg-content2/60 hover:border-content4 transition-all flex items-center justify-between gap-3 group"
                   >
                     <button
                       type="button"
@@ -424,9 +424,9 @@ const Dashboard = () => {
                     >
                       <p className="font-medium text-sm text-foreground truncate flex items-center gap-1.5">
                         <span className="truncate">{item.fileName}</span>
-                        <ChevronRight className="w-3.5 h-3.5 text-zinc-500 opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+                        <ChevronRight className="w-3.5 h-3.5 text-muted opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
                       </p>
-                      <p className="text-xs text-zinc-500 mt-0.5 tabular-nums">
+                      <p className="text-xs text-muted mt-0.5 tabular-nums">
                         {new Date(item.createdAt).toLocaleDateString(undefined, {
                           month: 'short',
                           day: 'numeric',
@@ -445,7 +445,7 @@ const Dashboard = () => {
                         type="button"
                         onClick={(e) => handleDeleteHistory(e, item.id)}
                         aria-label={`Delete ${item.fileName}`}
-                        className="p-1.5 rounded-lg text-zinc-500 hover:text-danger hover:bg-danger/15 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
+                        className="p-1.5 rounded-lg text-muted hover:text-danger hover:bg-danger/15 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
                         title="Delete record"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -476,7 +476,7 @@ const Dashboard = () => {
               <h3 id="analyzing-modal-title" className="text-lg font-bold text-foreground">
                 Analyzing your resume
               </h3>
-              <p className="text-xs text-zinc-400 mt-1">
+              <p className="text-xs text-muted mt-1">
                 Evaluating structure, keywords, and quantifiable impact
               </p>
             </div>
@@ -488,15 +488,15 @@ const Dashboard = () => {
               </span>
             </div>
 
-            <div className="text-left bg-content2/50 border border-divider rounded-xl p-4 space-y-2.5 text-xs text-zinc-300">
+            <div className="text-left bg-content2/50 border border-divider rounded-xl p-4 space-y-2.5 text-xs text-subtle">
               <p className="flex items-center gap-2 text-primary font-medium">
                 <span className="w-2 h-2 rounded-full bg-primary animate-ping" />
                 Extracting resume content &amp; formatting signals...
               </p>
-              <p className="text-zinc-400">
+              <p className="text-muted">
                 Target role: <span className="text-foreground font-medium">{user?.targetJobRole || 'Software Engineering'}</span>
               </p>
-              <p className="text-zinc-500">
+              <p className="text-muted">
                 This usually takes 5–15 seconds (up to 45s if the backend is waking up).
               </p>
             </div>

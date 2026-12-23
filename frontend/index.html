@@ -1,8 +1,16 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        var savedScheme = localStorage.getItem('color-scheme');
+        if (savedScheme === 'light' || savedScheme === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').content = savedScheme;
+        }
+      } catch (e) {}
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>ResumeAnalyzer.AI — Enterprise ATS Resume Evaluator</title>
@@ -11,7 +19,7 @@
       content="Evaluate your resume against enterprise ATS screening models. Get instant ATS match scores, quantifiable impact metrics, keyword gap analysis, and actionable structural feedback."
     />
   </head>
-  <body class="bg-background text-foreground antialiased selection:bg-primary/30 selection:text-foreground">
+  <body class="bg-background text-foreground antialiased selection:bg-primary/25 selection:text-foreground">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

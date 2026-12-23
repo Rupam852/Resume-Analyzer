@@ -50,7 +50,7 @@ const Register = () => {
             <UserPlus className="w-5 h-5" />
           </div>
           <h1 className="text-xl font-bold tracking-tight text-foreground">Create your account</h1>
-          <p className="text-zinc-400 text-sm mt-1">Start evaluating your resume with AI</p>
+          <p className="text-muted text-sm mt-1">Start evaluating your resume with AI</p>
         </div>
 
         {/* Server Error Alert */}
@@ -67,11 +67,11 @@ const Register = () => {
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label htmlFor={nameId} className="block text-xs font-medium text-zinc-300 mb-1.5">
+            <label htmlFor={nameId} className="block text-xs font-medium text-subtle mb-1.5">
               Full Name
             </label>
             <div className="relative">
-              <User className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <User className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 id={nameId}
                 name="name"
@@ -82,7 +82,7 @@ const Register = () => {
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Alex Mercer"
                 disabled={loading}
-                className="heroui-input w-full bg-content2/50 border border-divider rounded-xl pl-10 pr-4 py-2.5 text-sm text-foreground placeholder-zinc-500 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:opacity-50"
+                className="heroui-input w-full bg-content2/50 border border-divider rounded-xl pl-10 pr-4 py-2.5 text-sm text-foreground placeholder-muted focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:opacity-50"
               />
               <p className="heroui-error-msg items-center gap-1.5 text-danger text-xs mt-1.5">
                 Please enter your full name.
@@ -91,11 +91,11 @@ const Register = () => {
           </div>
 
           <div>
-            <label htmlFor={emailId} className="block text-xs font-medium text-zinc-300 mb-1.5">
+            <label htmlFor={emailId} className="block text-xs font-medium text-subtle mb-1.5">
               Email Address
             </label>
             <div className="relative">
-              <Mail className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Mail className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 id={emailId}
                 name="email"
@@ -106,7 +106,7 @@ const Register = () => {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
                 disabled={loading}
-                className="heroui-input w-full bg-content2/50 border border-divider rounded-xl pl-10 pr-4 py-2.5 text-sm text-foreground placeholder-zinc-500 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:opacity-50"
+                className="heroui-input w-full bg-content2/50 border border-divider rounded-xl pl-10 pr-4 py-2.5 text-sm text-foreground placeholder-muted focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:opacity-50"
               />
               <p className="heroui-error-msg items-center gap-1.5 text-danger text-xs mt-1.5">
                 Please enter a valid email address.
@@ -115,11 +115,11 @@ const Register = () => {
           </div>
 
           <div>
-            <label htmlFor={roleId} className="block text-xs font-medium text-zinc-300 mb-1.5">
+            <label htmlFor={roleId} className="block text-xs font-medium text-subtle mb-1.5">
               Target Job Role
             </label>
             <div className="relative">
-              <Briefcase className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Briefcase className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 id={roleId}
                 name="targetJobRole"
@@ -129,7 +129,7 @@ const Register = () => {
                 onChange={(e) => setTargetJobRole(e.target.value)}
                 placeholder="Full-Stack Engineer"
                 disabled={loading}
-                className="heroui-input w-full bg-content2/50 border border-divider rounded-xl pl-10 pr-4 py-2.5 text-sm text-foreground placeholder-zinc-500 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:opacity-50"
+                className="heroui-input w-full bg-content2/50 border border-divider rounded-xl pl-10 pr-4 py-2.5 text-sm text-foreground placeholder-muted focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:opacity-50"
               />
               <p className="heroui-error-msg items-center gap-1.5 text-danger text-xs mt-1.5">
                 Please specify your target job role.
@@ -138,11 +138,11 @@ const Register = () => {
           </div>
 
           <div>
-            <label htmlFor={passwordId} className="block text-xs font-medium text-zinc-300 mb-1.5">
+            <label htmlFor={passwordId} className="block text-xs font-medium text-subtle mb-1.5">
               Password
             </label>
             <div className="relative">
-              <Lock className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Lock className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 id={passwordId}
                 name="password"
@@ -154,7 +154,7 @@ const Register = () => {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Minimum 6 characters"
                 disabled={loading}
-                className="heroui-input w-full bg-content2/50 border border-divider rounded-xl pl-10 pr-4 py-2.5 text-sm text-foreground placeholder-zinc-500 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:opacity-50"
+                className="heroui-input w-full bg-content2/50 border border-divider rounded-xl pl-10 pr-4 py-2.5 text-sm text-foreground placeholder-muted focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:opacity-50"
               />
               <p className="heroui-error-msg items-center gap-1.5 text-danger text-xs mt-1.5">
                 Password must be at least 6 characters.
@@ -174,7 +174,7 @@ const Register = () => {
         {/* Divider */}
         <div className="flex items-center gap-3 my-6">
           <div className="h-px flex-grow bg-divider" />
-          <span className="text-xs text-zinc-500">Or continue with</span>
+          <span className="text-xs text-muted">Or continue with</span>
           <div className="h-px flex-grow bg-divider" />
         </div>
 
@@ -195,7 +195,7 @@ const Register = () => {
         </button>
 
         {/* Footer Switch */}
-        <p className="mt-6 pt-5 border-t border-divider text-center text-xs text-zinc-400">
+        <p className="mt-6 pt-5 border-t border-divider text-center text-xs text-muted">
           Already have an account?{' '}
           <button
             type="button"

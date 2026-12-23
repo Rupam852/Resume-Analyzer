@@ -45,7 +45,7 @@ const Login = () => {
             <LogIn className="w-5 h-5" />
           </div>
           <h1 className="text-xl font-bold tracking-tight text-foreground">Welcome back</h1>
-          <p className="text-zinc-400 text-sm mt-1">Sign in to access your resume evaluations</p>
+          <p className="text-muted text-sm mt-1">Sign in to access your resume evaluations</p>
         </div>
 
         {/* Server Error Alert */}
@@ -64,12 +64,12 @@ const Login = () => {
           <div>
             <label
               htmlFor={emailId}
-              className="block text-xs font-medium text-zinc-300 mb-1.5"
+              className="block text-xs font-medium text-subtle mb-1.5"
             >
               Email Address
             </label>
             <div className="relative">
-              <Mail className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Mail className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 id={emailId}
                 name="email"
@@ -80,7 +80,7 @@ const Login = () => {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
                 disabled={loading}
-                className="heroui-input w-full bg-content2/50 border border-divider rounded-xl pl-10 pr-4 py-2.5 text-sm text-foreground placeholder-zinc-500 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:opacity-50"
+                className="heroui-input w-full bg-content2/50 border border-divider rounded-xl pl-10 pr-4 py-2.5 text-sm text-foreground placeholder-muted focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:opacity-50"
               />
               <p className="heroui-error-msg items-center gap-1.5 text-danger text-xs mt-1.5">
                 Please enter a valid email address.
@@ -91,12 +91,12 @@ const Login = () => {
           <div>
             <label
               htmlFor={passwordId}
-              className="block text-xs font-medium text-zinc-300 mb-1.5"
+              className="block text-xs font-medium text-subtle mb-1.5"
             >
               Password
             </label>
             <div className="relative">
-              <Lock className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Lock className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 id={passwordId}
                 name="password"
@@ -107,7 +107,7 @@ const Login = () => {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter your password"
                 disabled={loading}
-                className="heroui-input w-full bg-content2/50 border border-divider rounded-xl pl-10 pr-4 py-2.5 text-sm text-foreground placeholder-zinc-500 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:opacity-50"
+                className="heroui-input w-full bg-content2/50 border border-divider rounded-xl pl-10 pr-4 py-2.5 text-sm text-foreground placeholder-muted focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:opacity-50"
               />
               <p className="heroui-error-msg items-center gap-1.5 text-danger text-xs mt-1.5">
                 Password is required.
@@ -127,7 +127,7 @@ const Login = () => {
         {/* Divider */}
         <div className="flex items-center gap-3 my-6">
           <div className="h-px flex-grow bg-divider" />
-          <span className="text-xs text-zinc-500">Or continue with</span>
+          <span className="text-xs text-muted">Or continue with</span>
           <div className="h-px flex-grow bg-divider" />
         </div>
 
@@ -148,7 +148,7 @@ const Login = () => {
         </button>
 
         {/* Footer Switch */}
-        <p className="mt-6 pt-5 border-t border-divider text-center text-xs text-zinc-400">
+        <p className="mt-6 pt-5 border-t border-divider text-center text-xs text-muted">
           Don&apos;t have an account?{' '}
           <button
             type="button"

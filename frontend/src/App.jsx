@@ -19,7 +19,7 @@ function MainLayout() {
           <div className="flex-grow flex items-center justify-center bg-background text-foreground">
             <div className="flex flex-col items-center gap-4">
               <div className="h-9 w-9 animate-spin rounded-full border-3 border-primary border-t-transparent" />
-              <p className="text-xs font-medium text-zinc-400">Restoring your session...</p>
+              <p className="text-xs font-medium text-muted">Restoring your session...</p>
             </div>
           </div>
         ) : (

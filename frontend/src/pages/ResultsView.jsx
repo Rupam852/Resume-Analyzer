@@ -48,7 +48,7 @@ const ResultsView = () => {
         <div className="heroui-ambient" />
         <div className="flex flex-col items-center gap-4 relative z-10">
           <div className="h-9 w-9 animate-spin rounded-full border-3 border-primary border-t-transparent" />
-          <p className="text-xs font-medium text-zinc-400">Loading evaluation report...</p>
+          <p className="text-xs font-medium text-muted">Loading evaluation report...</p>
         </div>
       </div>
     );
@@ -63,7 +63,7 @@ const ResultsView = () => {
             <ShieldAlert className="w-6 h-6" />
           </div>
           <h2 className="text-lg font-bold text-foreground mb-2">Report Unavailable</h2>
-          <p className="text-zinc-400 text-sm leading-relaxed mb-6">
+          <p className="text-muted text-sm leading-relaxed mb-6">
             {error || 'The requested analysis record is inaccessible or does not exist.'}
           </p>
           <button
@@ -160,7 +160,7 @@ const ResultsView = () => {
               <ArrowLeft className="w-4 h-4" />
             </button>
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5 text-xs text-zinc-400 mb-0.5">
+              <div className="flex items-center gap-1.5 text-xs text-muted mb-0.5">
                 <FileText className="w-3.5 h-3.5 shrink-0" />
                 <span className="truncate max-w-[260px] sm:max-w-md">{analysis.fileName}</span>
               </div>
@@ -171,8 +171,8 @@ const ResultsView = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 no-print">
-            <span className="px-3 py-1.5 rounded-full border border-divider bg-content1 text-xs font-medium text-zinc-300">
-              {analysis.providerUsed.toUpperCase()} · <span className="font-mono text-[11px] text-zinc-400">{analysis.modelUsed}</span>
+            <span className="px-3 py-1.5 rounded-full border border-divider bg-content1 text-xs font-medium text-subtle">
+              {analysis.providerUsed.toUpperCase()} · <span className="font-mono text-[11px] text-muted">{analysis.modelUsed}</span>
             </span>
             <button
               type="button"
@@ -195,7 +195,7 @@ const ResultsView = () => {
                   cx="72"
                   cy="72"
                   r={radius}
-                  stroke="rgba(255, 255, 255, 0.08)"
+                  stroke="var(--heroui-content3)"
                   strokeWidth={strokeWidth}
                   fill="transparent"
                 />
@@ -216,7 +216,7 @@ const ResultsView = () => {
                 <span className={`text-3xl sm:text-4xl font-bold tabular-nums tracking-tight ${scoreTone.text}`}>
                   {score}%
                 </span>
-                <span className="block text-[11px] font-medium text-zinc-400 mt-0.5">
+                <span className="block text-[11px] font-medium text-muted mt-0.5">
                   ATS Match
                 </span>
               </div>
@@ -227,7 +227,7 @@ const ResultsView = () => {
           <div className="md:col-span-2 space-y-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="p-4 rounded-xl bg-content2/40 border border-divider">
-                <span className="text-xs font-medium text-zinc-400 block mb-2">
+                <span className="text-xs font-medium text-muted block mb-2">
                   Estimated Shortlist Odds
                 </span>
                 <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-semibold ${scoreTone.chip}`}>
@@ -239,7 +239,7 @@ const ResultsView = () => {
               {quantifiableImpactScore > 0 && (
                 <div className="p-4 rounded-xl bg-content2/40 border border-divider">
                   <div className="flex items-center justify-between text-xs mb-2">
-                    <span className="font-medium text-zinc-400">Quantifiable Impact</span>
+                    <span className="font-medium text-muted">Quantifiable Impact</span>
                     <span className={`font-semibold tabular-nums ${impactTone.text}`}>
                       {quantifiableImpactScore}%
                     </span>
@@ -255,10 +255,10 @@ const ResultsView = () => {
             </div>
 
             <div>
-              <h2 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">
+              <h2 className="text-xs font-semibold text-muted uppercase tracking-wider mb-1.5">
                 Evaluation Summary
               </h2>
-              <p className="text-zinc-300 text-sm leading-relaxed">
+              <p className="text-subtle text-sm leading-relaxed">
                 {score >= 80
                   ? 'Strong ATS alignment. Structure, keywords, and quantifiable achievements show high compatibility with the target role.'
                   : score >= 50
@@ -279,7 +279,7 @@ const ResultsView = () => {
               <AlertTriangle className="w-4 h-4 shrink-0" />
               <span>Critical ATS Red Flags</span>
             </div>
-            <ul className="list-disc pl-5 space-y-1.5 text-zinc-200 text-sm">
+            <ul className="list-disc pl-5 space-y-1.5 text-foreground text-sm">
               {redFlags.map((flag, idx) => (
                 <li key={idx} className="leading-relaxed">{flag}</li>
               ))}
@@ -295,11 +295,11 @@ const ResultsView = () => {
               Core Strengths
             </h2>
             {strengths.length === 0 ? (
-              <p className="text-zinc-500 text-sm">No strengths recorded.</p>
+              <p className="text-muted text-sm">No strengths recorded.</p>
             ) : (
               <ul className="space-y-3">
                 {strengths.map((str, idx) => (
-                  <li key={idx} className="flex gap-2.5 text-sm leading-relaxed text-zinc-300">
+                  <li key={idx} className="flex gap-2.5 text-sm leading-relaxed text-subtle">
                     <CheckCircle2 className="w-4 h-4 text-success shrink-0 mt-0.5" />
                     <span>{str}</span>
                   </li>
@@ -314,11 +314,11 @@ const ResultsView = () => {
               Areas for Improvement
             </h2>
             {weaknesses.length === 0 ? (
-              <p className="text-zinc-500 text-sm">No critical weaknesses detected.</p>
+              <p className="text-muted text-sm">No critical weaknesses detected.</p>
             ) : (
               <ul className="space-y-3">
                 {weaknesses.map((weak, idx) => (
-                  <li key={idx} className="flex gap-2.5 text-sm leading-relaxed text-zinc-300">
+                  <li key={idx} className="flex gap-2.5 text-sm leading-relaxed text-subtle">
                     <XCircle className="w-4 h-4 text-danger shrink-0 mt-0.5" />
                     <span>{weak}</span>
                   </li>
@@ -335,13 +335,13 @@ const ResultsView = () => {
               <HelpCircle className="w-5 h-5 text-primary" />
               Missing Industry Keywords
             </h2>
-            <p className="text-xs text-zinc-400 mt-1">
+            <p className="text-xs text-muted mt-1">
               Incorporate relevant terms naturally into your experience and skills sections.
             </p>
           </div>
 
           {missingKeywords.length === 0 ? (
-            <div className="p-5 border border-dashed border-divider rounded-xl bg-content2/20 text-sm text-center text-zinc-400">
+            <div className="p-5 border border-dashed border-divider rounded-xl bg-content2/20 text-sm text-center text-muted">
               No missing keywords detected. Your keyword coverage looks strong.
             </div>
           ) : (
@@ -365,13 +365,13 @@ const ResultsView = () => {
               <ListChecks className="w-5 h-5 text-warning" />
               Structural Recommendations
             </h2>
-            <p className="text-xs text-zinc-400 mt-1">
+            <p className="text-xs text-muted mt-1">
               Actionable formatting and clarity improvements for better ATS parsing.
             </p>
           </div>
 
           {structuralImprovements.length === 0 ? (
-            <p className="text-zinc-500 text-sm">No structural changes recommended.</p>
+            <p className="text-muted text-sm">No structural changes recommended.</p>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
               {structuralImprovements.map((imp, idx) => (
@@ -382,7 +382,7 @@ const ResultsView = () => {
                   <span className="w-6 h-6 rounded-lg bg-warning/15 border border-warning/25 text-warning shrink-0 text-xs font-semibold tabular-nums flex items-center justify-center">
                     {idx + 1}
                   </span>
-                  <p className="text-zinc-300 text-sm leading-relaxed">
+                  <p className="text-subtle text-sm leading-relaxed">
                     {imp}
                   </p>
                 </div>
@@ -394,10 +394,10 @@ const ResultsView = () => {
         {/* Job Description Log */}
         {analysis.targetJobDescription && (
           <div className="heroui-card p-6">
-            <h2 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-3">
+            <h2 className="text-xs font-semibold text-muted uppercase tracking-wider mb-3">
               Target Job Description Used
             </h2>
-            <div className="p-4 bg-content2/40 rounded-xl border border-divider text-xs text-zinc-400 max-h-40 overflow-y-auto whitespace-pre-wrap leading-relaxed">
+            <div className="p-4 bg-content2/40 rounded-xl border border-divider text-xs text-muted max-h-40 overflow-y-auto whitespace-pre-wrap leading-relaxed">
               {analysis.targetJobDescription}
             </div>
           </div>
