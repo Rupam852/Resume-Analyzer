@@ -18,6 +18,28 @@ const getRenderedScheme = () => {
 const Navbar = () => {
   const { user, logout, navigate, screen } = useContext(AuthContext);
   const [renderedScheme, setRenderedScheme] = useState(getRenderedScheme);
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  useEffect(() => {
+    if (!showLogoutModal) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape' && !loggingOut) {
+        setShowLogoutModal(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showLogoutModal, loggingOut]);
+
+  const confirmLogout = () => {
+    setLoggingOut(true);
+    setTimeout(() => {
+      logout();
+      setLoggingOut(false);
+      setShowLogoutModal(false);
+    }, 260);
+  };
 
   useEffect(() => {
     const syncScheme = () => setRenderedScheme(getRenderedScheme());
@@ -55,6 +77,7 @@ const Navbar = () => {
   const isWorkspace = screen === 'dashboard' || screen === 'results';
 
   return (
+    <>
     <header
       className={
         isWorkspace
@@ -162,7 +185,7 @@ const Navbar = () => {
 
               <button
                 type="button"
-                onClick={logout}
+                onClick={() => setShowLogoutModal(true)}
                 aria-label="Sign Out"
                 className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl bg-danger/15 hover:bg-danger/25 text-danger text-xs font-semibold transition-all duration-150 active:scale-[0.97] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
               >
@@ -191,6 +214,59 @@ const Navbar = () => {
         </div>
       </nav>
     </header>
+
+    {/* Centered Smooth Sign-Out Confirmation Modal */}
+    {showLogoutModal && (
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="logout-modal-title"
+        onClick={() => !loggingOut && setShowLogoutModal(false)}
+        className={`fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 transition-opacity duration-200 ${
+          loggingOut ? 'opacity-0' : 'opacity-100'
+        }`}
+      >
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className={`heroui-card max-w-sm w-full p-6 text-center space-y-5 transition-all duration-200 ${
+            loggingOut ? 'scale-95 opacity-0' : 'scale-100 opacity-100'
+          }`}
+        >
+          <div className="w-12 h-12 mx-auto rounded-2xl bg-danger/15 border border-danger/25 flex items-center justify-center text-danger">
+            <LogOut className="w-5 h-5" />
+          </div>
+
+          <div className="space-y-1.5">
+            <h2 id="logout-modal-title" className="text-lg font-bold text-foreground">
+              Sign out of your account?
+            </h2>
+            <p className="text-xs sm:text-sm text-muted leading-relaxed">
+              You will need to sign in again to access your dashboard and scan history.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 pt-1">
+            <button
+              type="button"
+              disabled={loggingOut}
+              onClick={() => setShowLogoutModal(false)}
+              className="py-2.5 px-4 rounded-xl bg-content2 hover:bg-content3 border border-divider text-foreground text-sm font-medium transition-all active:scale-[0.98] cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              disabled={loggingOut}
+              onClick={confirmLogout}
+              className="py-2.5 px-4 rounded-xl bg-danger hover:bg-danger/90 text-danger-foreground text-sm font-semibold transition-all active:scale-[0.98] cursor-pointer disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
+            >
+              {loggingOut ? 'Signing out...' : 'Sign Out'}
+            </button>
+          </div>
+        </div>
+      </div>
+    )}
+    </>
   );
 };
 
