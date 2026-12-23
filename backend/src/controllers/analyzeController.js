@@ -1,4 +1,5 @@
 import pdfParse from 'pdf-parse';
+import { extractText } from 'unpdf';
 import Tesseract from 'tesseract.js';
 import prisma from '../config/db.js';
 import { analyzeResumeWithAI } from '../utils/aiAnalyzer.js';
@@ -61,15 +62,25 @@ export async function analyzeResume(req, res) {
           return res.status(502).json({ error: 'OCR engine failed to scan text from this image' });
         }
       } else {
-        // PDF Processing: Extract vector text layers
-        let pdfData;
+        // PDF Processing: Try pdf-parse first, fallback to modern unpdf (PDF.js)
         try {
-          pdfData = await pdfParse(req.file.buffer);
+          const pdfData = await pdfParse(req.file.buffer);
+          resumeText = pdfData?.text || '';
         } catch (parseError) {
-          console.error('PDF parsing error:', parseError);
-          return res.status(400).json({ error: 'Failed to extract text from the PDF file' });
+          console.warn('Primary pdf-parse failed, trying unpdf fallback:', parseError.message);
         }
-        resumeText = pdfData.text;
+
+        if (!resumeText || !resumeText.trim()) {
+          try {
+            const result = await extractText(new Uint8Array(req.file.buffer), { mergePages: true });
+            resumeText = Array.isArray(result.text) ? result.text.join('\n') : (result.text || '');
+          } catch (fallbackError) {
+            console.error('PDF parsing error (both pdf-parse and unpdf failed):', fallbackError);
+            return res.status(400).json({
+              error: 'Failed to extract text from the PDF file. Make sure it is not password-protected or corrupted, or try pasting your resume text.'
+            });
+          }
+        }
       }
     } else if (portfolioUrl && portfolioUrl.trim().length > 0) {
       // URL Scraping Ingestion
