@@ -18,7 +18,15 @@ import {
 } from 'lucide-react';
 
 const LandingPage = () => {
-  const { user, navigate } = useContext(AuthContext);
+  const { user, navigate, API_URL } = useContext(AuthContext);
+
+  const handlePrimaryAction = () => {
+    if (user) {
+      navigate('dashboard');
+    } else {
+      window.location.href = `${API_URL}/api/auth/google`;
+    }
+  };
 
   const features = [
     {
@@ -135,23 +143,13 @@ const LandingPage = () => {
           <div className="mt-8 sm:mt-9 w-full sm:w-auto flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4">
             <button
               type="button"
-              onClick={() => navigate(user ? 'dashboard' : 'register')}
+              onClick={handlePrimaryAction}
               className="group inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-sm sm:text-base font-semibold shadow-sm active:scale-[0.97] transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               <FileSearch className="w-4 h-4" />
-              <span>{user ? 'Open Analyzer' : 'Scan Your Resume'}</span>
+              <span>{user ? 'Open Analyzer' : 'Continue with Google'}</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
             </button>
-
-            {!user && (
-              <button
-                type="button"
-                onClick={() => navigate('login')}
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-content1 hover:bg-content2 border border-divider text-foreground text-sm sm:text-base font-medium active:scale-[0.97] transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-              >
-                Sign In
-              </button>
-            )}
           </div>
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-muted">
@@ -375,11 +373,11 @@ const LandingPage = () => {
             </div>
             <button
               type="button"
-              onClick={() => navigate(user ? 'dashboard' : 'register')}
+              onClick={handlePrimaryAction}
               className="shrink-0 inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-semibold shadow-sm active:scale-[0.97] transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <Clock className="w-4 h-4" />
-              <span>{user ? 'Go to Dashboard' : 'Get Started Free'}</span>
+              <span>{user ? 'Go to Dashboard' : 'Continue with Google'}</span>
             </button>
           </div>
         </section>

@@ -257,7 +257,9 @@ export async function googleCallback(req, res) {
           email: email.toLowerCase(),
           passwordHash,
           targetJobRole: 'Software Engineer', // Default placeholder role
-          avatar: picture || null
+          avatar: picture || null,
+          dailyCredits: getDailyCreditLimit(),
+          creditsResetAt: new Date()
         }
       });
     }

@@ -5,7 +5,6 @@ import Footer from './components/Footer.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import LandingPage from './pages/LandingPage.jsx';
 import Login from './pages/Login.jsx';
-import Register from './pages/Register.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import ResultsView from './pages/ResultsView.jsx';
 import TermsPage from './pages/TermsPage.jsx';
@@ -26,8 +25,7 @@ function MainLayout() {
         ) : (
           <>
             {screen === 'landing' && <LandingPage />}
-            {screen === 'login' && <Login />}
-            {screen === 'register' && <Register />}
+            {(screen === 'login' || screen === 'register') && <Login />}
             {screen === 'terms' && <TermsPage />}
             {screen === 'privacy' && <PrivacyPage />}
             {screen === 'contact' && <ContactPage />}

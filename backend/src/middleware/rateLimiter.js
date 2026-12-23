@@ -37,18 +37,11 @@ export function createRateLimiter({ windowMs, max, message }) {
   };
 }
 
-// Max 3 new signups per IP per 24 hours
-export const registerLimiter = createRateLimiter({
-  windowMs: 24 * 60 * 60 * 1000,
-  max: 3,
-  message: 'Too many accounts created from this IP address. Please try again tomorrow or use Google Sign-In.'
-});
-
-// Max 15 login attempts per IP per 15 minutes
-export const loginLimiter = createRateLimiter({
+// Max 20 Google OAuth redirects per IP per 15 minutes
+export const oauthLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,
-  max: 15,
-  message: 'Too many login attempts. Please wait 15 minutes before trying again.'
+  max: 20,
+  message: 'Too many sign-in attempts from this IP. Please wait 15 minutes and try again.'
 });
 
 // Max 10 resume analyses per IP per 24 hours (prevents multi-account credit bypass)
