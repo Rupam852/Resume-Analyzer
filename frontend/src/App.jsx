@@ -15,7 +15,7 @@ import { DashboardSkeleton } from './components/Skeletons.jsx';
 
 function MainLayout() {
   const { screen, loading, token } = useContext(AuthContext);
-  const showFooter = !(loading && token) && screen !== 'dashboard' && screen !== 'results';
+  const showFooter = !(loading && token) && screen === 'landing';
 
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground">
