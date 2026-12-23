@@ -215,20 +215,35 @@ export async function googleCallback(req, res) {
     }
 
     const tokenData = await tokenResponse.json();
-    const { access_token } = tokenData;
+    const { access_token, id_token } = tokenData;
 
-    // Fetch user details from Google UserInfo endpoint
-    const profileResponse = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
-      headers: { Authorization: `Bearer ${access_token}` }
-    });
-
-    if (!profileResponse.ok) {
-      console.error('Failed to retrieve user profile from Google API');
-      return res.redirect(`${frontendUrl}/?error=Failed to retrieve user profile from Google.`);
+    // Decode Google id_token directly to avoid an extra UserInfo roundtrip
+    let email, name, picture;
+    if (id_token) {
+      const decoded = jwt.decode(id_token);
+      if (decoded && typeof decoded === 'object') {
+        email = decoded.email;
+        name = decoded.name;
+        picture = decoded.picture;
+      }
     }
 
-    const profileData = await profileResponse.json();
-    const { email, name, picture } = profileData;
+    // Fallback to UserInfo endpoint only if id_token lacked email
+    if (!email) {
+      const profileResponse = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
+        headers: { Authorization: `Bearer ${access_token}` }
+      });
+
+      if (!profileResponse.ok) {
+        console.error('Failed to retrieve user profile from Google API');
+        return res.redirect(`${frontendUrl}/?error=Failed to retrieve user profile from Google.`);
+      }
+
+      const profileData = await profileResponse.json();
+      email = profileData.email;
+      name = profileData.name;
+      picture = profileData.picture;
+    }
 
     if (!email) {
       return res.redirect(`${frontendUrl}/?error=No email profile returned from Google OAuth.`);
@@ -248,9 +263,9 @@ export async function googleCallback(req, res) {
         });
       }
     } else {
-      // Auto-register the Google authenticated user with a randomized password hash
+      // Auto-register the Google authenticated user with fast hash placeholder
       const randomPassword = Math.random().toString(36).slice(-10);
-      const passwordHash = await bcrypt.hash(randomPassword, 10);
+      const passwordHash = await bcrypt.hash(randomPassword, 4);
       user = await prisma.user.create({
         data: {
           name: name || 'Google User',
