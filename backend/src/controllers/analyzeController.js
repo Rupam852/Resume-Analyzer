@@ -180,6 +180,22 @@ export async function analyzeResume(req, res) {
       }
     });
 
+    // Enforce max scans per user (auto-delete oldest beyond limit)
+    const parsedLimit = parseInt(process.env.MAX_SCANS_PER_USER || '10', 10);
+    const maxScans = Number.isFinite(parsedLimit) && parsedLimit > 0 ? parsedLimit : 10;
+    const userScans = await prisma.resumeAnalysis.findMany({
+      where: { userId: req.user.userId },
+      orderBy: { createdAt: 'desc' },
+      select: { id: true }
+    });
+
+    if (userScans.length > maxScans) {
+      const oldestIds = userScans.slice(maxScans).map((scan) => scan.id);
+      await prisma.resumeAnalysis.deleteMany({
+        where: { id: { in: oldestIds } }
+      });
+    }
+
     res.status(201).json(savedAnalysis);
   } catch (error) {
     console.error('Analyze controller error:', error);
