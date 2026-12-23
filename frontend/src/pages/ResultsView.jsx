@@ -171,9 +171,6 @@ const ResultsView = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 no-print">
-            <span className="px-3 py-1.5 rounded-full border border-divider bg-content1 text-xs font-medium text-subtle">
-              {analysis.providerUsed.toUpperCase()} · <span className="font-mono text-[11px] text-muted">{analysis.modelUsed}</span>
-            </span>
             <button
               type="button"
               onClick={() => window.print()}

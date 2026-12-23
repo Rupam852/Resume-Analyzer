@@ -190,21 +190,13 @@ const Dashboard = () => {
 
       <div className="max-w-7xl mx-auto relative z-10 space-y-6">
         {/* Page Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-              Resume Analyzer
-            </h1>
-            <p className="text-sm text-muted mt-1">
-              Submit your resume and optionally match it against a target job description.
-            </p>
-          </div>
-          <div className="inline-flex items-center gap-2 self-start sm:self-auto px-3 py-1.5 rounded-full bg-content1 border border-divider text-xs text-subtle">
-            <span className="w-2 h-2 rounded-full bg-success" />
-            <span className="font-medium capitalize">{activeEngine.provider}</span>
-            <span className="text-muted">·</span>
-            <span className="font-mono text-[11px] text-muted">{activeEngine.model}</span>
-          </div>
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+            Resume Analyzer
+          </h1>
+          <p className="text-sm text-muted mt-1">
+            Submit your resume and optionally match it against a target job description.
+          </p>
         </div>
 
         {/* Main 2-Column Grid */}
@@ -479,13 +471,6 @@ const Dashboard = () => {
               <p className="text-xs text-muted mt-1">
                 Evaluating structure, keywords, and quantifiable impact
               </p>
-            </div>
-
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-success/15 border border-success/25 text-xs font-medium text-success">
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              <span>
-                {activeEngine.provider.toUpperCase()} · {activeEngine.model}
-              </span>
             </div>
 
             <div className="text-left bg-content2/50 border border-divider rounded-xl p-4 space-y-2.5 text-xs text-subtle">
