@@ -207,7 +207,7 @@ const Dashboard = () => {
             <div
               role="tablist"
               aria-label="Resume input method"
-              className="grid grid-cols-3 gap-1 p-1 bg-content2/70 border border-divider rounded-xl mb-6"
+              className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-1 p-1 bg-content2/70 border border-divider rounded-xl mb-6"
             >
               {tabs.map(({ key, id, label, icon: Icon }) => {
                 const selected = activeTab === key;
@@ -267,7 +267,7 @@ const Dashboard = () => {
                     onDragLeave={handleDrag}
                     onDrop={handleDrop}
                     onClick={() => fileInputRef.current?.click()}
-                    className={`border-2 border-dashed p-9 rounded-xl flex flex-col items-center justify-center cursor-pointer transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                    className={`border-2 border-dashed p-6 sm:p-9 rounded-xl flex flex-col items-center justify-center cursor-pointer transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                       dragActive
                         ? 'border-primary bg-primary/10'
                         : 'border-divider bg-content2/30 hover:border-content4 hover:bg-content2/50'
@@ -288,10 +288,10 @@ const Dashboard = () => {
                     </div>
 
                     {file ? (
-                      <div className="text-center">
-                        <p className="text-primary font-semibold text-sm flex items-center justify-center gap-1.5">
-                          <FileText className="w-4 h-4" />
-                          {file.name}
+                      <div className="text-center max-w-full">
+                        <p className="text-primary font-semibold text-sm flex items-center justify-center gap-1.5 break-all">
+                          <FileText className="w-4 h-4 shrink-0" />
+                          <span>{file.name}</span>
                         </p>
                         <p className="text-xs text-muted mt-1">
                           {(file.size / (1024 * 1024)).toFixed(2)} MB · Ready to analyze

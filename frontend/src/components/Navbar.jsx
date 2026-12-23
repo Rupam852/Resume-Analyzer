@@ -74,18 +74,18 @@ const Navbar = () => {
         <button
           type="button"
           onClick={() => navigate('landing')}
-          className="flex items-center gap-2.5 group cursor-pointer rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="flex items-center gap-2 sm:gap-2.5 group cursor-pointer rounded-xl min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
-          <div className="w-9 h-9 rounded-xl bg-primary/15 border border-primary/30 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors duration-200">
-            <FileCheck2 className="w-5 h-5" />
+          <div className="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-primary/15 border border-primary/30 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors duration-200">
+            <FileCheck2 className="w-4 h-4 sm:w-5 sm:h-5" />
           </div>
-          <span className="text-base sm:text-lg font-bold tracking-tight text-foreground">
+          <span className="text-sm min-[400px]:text-base sm:text-lg font-bold tracking-tight text-foreground truncate">
             ResumeAnalyzer<span className="text-primary">.AI</span>
           </span>
         </button>
 
         {/* Actions */}
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           {/* GitHub Profile Link */}
           <a
             href={import.meta.env.VITE_GITHUB_PROFILE_URL || 'https://github.com/Rupam852'}
@@ -163,10 +163,11 @@ const Navbar = () => {
               <button
                 type="button"
                 onClick={logout}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-danger/15 hover:bg-danger/25 text-danger text-xs font-semibold transition-all duration-150 active:scale-[0.97] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
+                aria-label="Sign Out"
+                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl bg-danger/15 hover:bg-danger/25 text-danger text-xs font-semibold transition-all duration-150 active:scale-[0.97] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
               >
                 <LogOut className="w-3.5 h-3.5" />
-                <span>Sign Out</span>
+                <span className="hidden min-[420px]:inline">Sign Out</span>
               </button>
             </>
           ) : (
@@ -174,14 +175,14 @@ const Navbar = () => {
               <button
                 type="button"
                 onClick={() => navigate('login')}
-                className="px-4 py-2 rounded-xl text-sm font-medium text-subtle hover:text-foreground hover:bg-content1 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="px-2.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-subtle hover:text-foreground hover:bg-content1 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 Sign In
               </button>
               <button
                 type="button"
                 onClick={() => navigate('register')}
-                className="px-4 py-2 rounded-xl text-sm font-semibold bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm active:scale-[0.97] transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                className="px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm active:scale-[0.97] transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 Get Started
               </button>

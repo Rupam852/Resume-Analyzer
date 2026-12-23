@@ -117,10 +117,10 @@ const LandingPage = () => {
     <div className="flex-grow bg-background text-foreground flex flex-col relative overflow-hidden">
       <div className="heroui-ambient" />
 
-      <main className="flex-grow max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-14 sm:py-20 relative z-10 space-y-24">
+      <main className="flex-grow max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-10 sm:py-16 lg:py-20 relative z-10 space-y-16 sm:space-y-24">
         {/* 1. Hero Section */}
         <section className="flex flex-col items-center text-center">
-          <h1 className="font-bold tracking-tight text-4xl sm:text-5xl md:text-6xl max-w-4xl leading-[1.1] text-foreground">
+          <h1 className="font-bold tracking-tight text-3xl min-[400px]:text-4xl sm:text-5xl md:text-6xl max-w-4xl leading-[1.12] text-foreground">
             Optimize your resume for{' '}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#338ef7] to-secondary">
               enterprise ATS
@@ -128,15 +128,15 @@ const LandingPage = () => {
             before you apply.
           </h1>
 
-          <p className="text-muted text-base sm:text-lg max-w-2xl mt-6 leading-relaxed">
+          <p className="text-muted text-sm sm:text-lg max-w-2xl mt-5 sm:mt-6 leading-relaxed">
             Upload a PDF or image, paste raw resume text, or scan your portfolio link. Get an instant ATS match score, missing keyword list, and printable report.
           </p>
 
-          <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
+          <div className="mt-8 sm:mt-9 w-full sm:w-auto flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4">
             <button
               type="button"
               onClick={() => navigate(user ? 'dashboard' : 'register')}
-              className="group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-sm sm:text-base font-semibold shadow-sm active:scale-[0.97] transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              className="group inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-sm sm:text-base font-semibold shadow-sm active:scale-[0.97] transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               <FileSearch className="w-4 h-4" />
               <span>{user ? 'Open Analyzer' : 'Scan Your Resume'}</span>
@@ -147,7 +147,7 @@ const LandingPage = () => {
               <button
                 type="button"
                 onClick={() => navigate('login')}
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-content1 hover:bg-content2 border border-divider text-foreground text-sm sm:text-base font-medium active:scale-[0.97] transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-content1 hover:bg-content2 border border-divider text-foreground text-sm sm:text-base font-medium active:scale-[0.97] transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 Sign In
               </button>

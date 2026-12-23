@@ -41,10 +41,10 @@ const Register = () => {
   };
 
   return (
-    <div className="flex-grow bg-background flex items-center justify-center px-4 py-12 relative overflow-hidden">
+    <div className="flex-grow bg-background flex items-center justify-center px-4 py-8 sm:py-12 relative overflow-hidden">
       <div className="heroui-ambient" />
 
-      <div className="heroui-card max-w-md w-full p-7 sm:p-8 relative z-10">
+      <div className="heroui-card max-w-md w-full p-5 sm:p-8 relative z-10">
         {/* Header */}
         <div className="mb-7 flex flex-col items-center text-center">
           <div className="w-11 h-11 rounded-xl bg-primary/15 border border-primary/25 flex items-center justify-center text-primary mb-3.5">
