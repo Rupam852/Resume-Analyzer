@@ -32,7 +32,15 @@ app.use(cors({
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Health Check Endpoints
+// Health Check & Keep-Alive Endpoints (for Render / Cron-Job)
+app.get('/', (req, res) => {
+  res.status(200).json({ status: 'ok', service: 'resume-analyzer-backend' });
+});
+
+app.get('/ping', (req, res) => {
+  res.status(200).send('pong');
+});
+
 app.get('/health', (req, res) => {
   const provider = process.env.AI_PROVIDER || 'gemini';
   let defaultModel = 'gemini-3.5-flash';
