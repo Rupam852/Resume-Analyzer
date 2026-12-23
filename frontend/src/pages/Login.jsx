@@ -21,7 +21,7 @@ const Login = () => {
             <FileCheck2 className="w-6 h-6" />
           </div>
           <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-            Sign in to ResumeAnalyzer<span className="text-primary">.AI</span>
+            Sign in to Resunex<span className="text-primary">.AI</span>
           </h1>
           <p className="text-muted text-sm mt-1.5 max-w-xs">
             Continue with your verified Google account to analyze resumes and view your scan history.

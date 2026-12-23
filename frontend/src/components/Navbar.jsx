@@ -104,7 +104,7 @@ const Navbar = () => {
             <FileCheck2 className="w-4 h-4 sm:w-5 sm:h-5" />
           </div>
           <span className="text-sm min-[400px]:text-base sm:text-lg font-bold tracking-tight text-foreground truncate">
-            ResumeAnalyzer<span className="text-primary">.AI</span>
+            Resunex<span className="text-primary">.AI</span>
           </span>
         </button>
 

@@ -23,7 +23,7 @@ const Footer = () => {
                 <FileCheck2 className="w-4 h-4" />
               </div>
               <span className="text-base font-bold tracking-tight text-foreground">
-                ResumeAnalyzer<span className="text-primary">.AI</span>
+                Resunex<span className="text-primary">.AI</span>
               </span>
             </button>
             <p className="text-xs sm:text-sm text-muted max-w-md leading-relaxed">
@@ -102,7 +102,7 @@ const Footer = () => {
         </div>
 
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted">
-          <span>© 2026 ResumeAnalyzer.AI. All rights reserved.</span>
+          <span>© 2026 Resunex.AI. All rights reserved.</span>
           <span>Built with HeroUI Design System</span>
         </div>
       </div>

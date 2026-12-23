@@ -8,11 +8,11 @@ const TermsPage = () => {
   const sections = [
     {
       title: '1. Acceptance of Terms',
-      body: 'By accessing or using ResumeAnalyzer.AI, you agree to be bound by these Terms of Service. If you do not agree with any part of these terms, please discontinue use of the service.',
+      body: 'By accessing or using Resunex.AI, you agree to be bound by these Terms of Service. If you do not agree with any part of these terms, please discontinue use of the service.',
     },
     {
       title: '2. Service Description',
-      body: 'ResumeAnalyzer.AI provides AI-assisted Applicant Tracking System (ATS) scoring, keyword gap analysis, structural recommendations, and portfolio text extraction for informational and career preparation purposes.',
+      body: 'Resunex.AI provides AI-assisted Applicant Tracking System (ATS) scoring, keyword gap analysis, structural recommendations, and portfolio text extraction for informational and career preparation purposes.',
     },
     {
       title: '3. AI Evaluation Disclaimer',
@@ -28,7 +28,7 @@ const TermsPage = () => {
     },
     {
       title: '6. Limitation of Liability',
-      body: 'The service is provided "as is" without warranties of any kind. ResumeAnalyzer.AI and its maintainers are not liable for any indirect or consequential damages arising from your use of the platform.',
+      body: 'The service is provided "as is" without warranties of any kind. Resunex.AI and its maintainers are not liable for any indirect or consequential damages arising from your use of the platform.',
     },
   ];
 
