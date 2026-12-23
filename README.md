@@ -1,30 +1,29 @@
-# 🎯 RESUME ANALYZER.AI
+# 🎯 Resunex.AI — Enterprise ATS Resume Analyzer
 
-A next-generation, high-performance AI-powered Applicant Tracking System (ATS) simulator and resume evaluator. Built to help candidates expose their resumes to advanced screening filters and optimize their compatibility before applying to jobs.
+An AI-powered Applicant Tracking System (ATS) simulator and resume evaluator built with a **HeroUI** design system. Upload a resume, paste raw text, or scan a portfolio link to get an instant ATS compatibility score, missing keywords, red flags, and actionable structural feedback.
 
 ---
 
 ## ⚡ Core Features
 
 - **🧠 Multi-Provider AI Engine:**
-  - **Google Gemini 3.5 Flash** (with automatic fallback to `1.5-flash` or `2.0-flash` on server overload).
-  - **OpenAI GPT-4o-mini**.
-  - **Groq Llama-3.3-70B-Versatile** (lightning-fast, 100% free-tier).
-- **📥 Dynamic Ingestion Console:**
-  - **File Upload:** Direct PDF parsing of text vectors.
-  - **Image OCR:** Optical Character Recognition for JPG/PNG uploads powered by WebAssembly-based Tesseract.js.
-  - **Raw Text Paste:** Direct input parsing.
-  - **Portfolio Link Scraper:** Integrated web crawler that scrapes public portfolios/websites, strips tag noise, and parses text into evaluation matrices.
-- **📊 Advanced ATS Analytics:**
-  - **Overall ATS Score:** Comparative alignment percentages.
-  - **Estimated Shortlist Odds:** Recruiter probability ratings.
-  - **Quantifiable Impact Match:** Evaluates whether career achievements are backed by data and metrics.
-  - **Critical Red Flags:** Flags issues like missing contact details, tables, or lack of quantifiable metrics.
-  - **Missing Industry Keywords:** Targets keyword gap metrics.
-  - **Checklists:** Actionable structural and formatting feedback.
-- **📄 Export Reports:** Saves evaluations as print-friendly PDF files with custom high-contrast CSS overrides.
-- **🔑 Secure Authentication & Profile Sync:** Custom database authentication integrated with Google OAuth for automatic avatar profile synchronization.
-- **📜 History Ledger:** View logs of past evaluations with option to permanently delete records.
+  - Supports **Groq** (`llama-3.3-70b-versatile`, `qwen`, etc.), **Google Gemini**, and **OpenAI** (`gpt-4o-mini`) — configurable via environment variables.
+- **📥 Multi-Modal Resume Ingestion:**
+  - **PDF Upload:** Dual-engine text extraction using `pdf-parse` with automatic `unpdf` (PDF.js) fallback for modern PDFs.
+  - **Image OCR:** Optical Character Recognition for JPG/PNG resume uploads via `Tesseract.js`.
+  - **Raw Text Paste:** Direct text evaluation without uploading files.
+  - **Portfolio Link Crawler:** Extracts readable bio, projects, and experience from public portfolio URLs.
+- **📊 Comprehensive ATS Report & Export:**
+  - Overall ATS Match Score ring gauge, Shortlist Probability, Quantifiable Impact progress bar, Critical Red Flags, Strengths & Weaknesses, Missing Industry Keywords, and Structural Checklist.
+  - **Export PDF:** Print-friendly, high-contrast CSS report export.
+- **🔐 Google-Only OAuth & Abuse Protection:**
+  - Passwordless **Continue with Google** authentication with automatic account creation and profile avatar sync.
+  - **Daily Scan Credits:** Configurable daily credit limit (`DAILY_SCAN_CREDITS`, default `5`) with automatic daily reset.
+  - **IP Rate Limiting:** Protects OAuth and AI endpoints (`oauthLimiter` & `analyzeLimiter`) against spam and multi-account credit bypass.
+- **📜 Bounded History Ledger:**
+  - Automatically retains the latest `MAX_SCANS_PER_USER` scans (default `10`) per user in PostgreSQL, with manual per-scan delete confirmation.
+- **🎨 HeroUI Adaptive Light & Dark UI:**
+  - Eye-friendly Light & Dark modes with `localStorage` persistence, shimmer skeleton loaders, and responsive mobile-to-desktop layouts.
 
 ---
 
@@ -32,76 +31,83 @@ A next-generation, high-performance AI-powered Applicant Tracking System (ATS) s
 
 | Layer | Technologies |
 | :--- | :--- |
-| **Frontend** | React (Vite), Tailwind CSS, Lucide Icons, Axios |
-| **Backend** | Node.js, Express, Prisma ORM, Multer, Tesseract.js, PDF-Parse |
-| **Database** | Neon serverless PostgreSQL |
-| **Deployment** | Vercel (Frontend Client) & Render (Backend Service) |
+| **Frontend** | React 19 (Vite), Tailwind CSS v4, Lucide Icons, Axios, HeroUI Design Tokens |
+| **Backend** | Node.js, Express, Prisma ORM, Multer, `pdf-parse`, `unpdf`, `tesseract.js` |
+| **Database** | PostgreSQL (Neon Serverless) |
+| **Auth & Security** | Google OAuth 2.0, JWT, In-Memory IP Rate Limiter |
+| **Deployment** | Vercel (Frontend + `/api` proxy) & Render (Backend) |
 
 ---
 
-## ⚙️ Environment Configurations
+## ⚙️ Environment Variables
 
-Create a `.env` file inside the `backend` folder and add the following variables:
+### 1. Backend (`backend/.env`)
+
+Copy `backend/.env.example` to `backend/.env` and configure:
 
 ```env
-# Database Credentials
-DATABASE_URL="postgresql://user:password@neon.tech/dbname?sslmode=require"
+PORT=5000
+MAX_SCANS_PER_USER=10
+DAILY_SCAN_CREDITS=5
 
-# Client Routing Configuration
-FRONTEND_URL="https://your-vercel-domain.vercel.app"
+# PostgreSQL Database (Neon / Supabase / Local)
+DATABASE_URL="postgresql://user:password@your-db-host/dbname?sslmode=require"
+
+# Frontend URL for CORS and OAuth redirects
+FRONTEND_URL="http://localhost:5173"
 
 # Authentication Secrets
-JWT_SECRET="your-jwt-signing-secret"
-GOOGLE_CLIENT_ID="your-google-oauth-client-id"
-GOOGLE_CLIENT_SECRET="your-google-oauth-client-secret"
+JWT_SECRET="replace-with-a-strong-random-secret"
 
-# Dynamic AI Settings
-# Supported Providers: "gemini", "openai", "groq"
-AI_PROVIDER="gemini"
-AI_MODEL_NAME="gemini-3.5-flash"
+# Google OAuth 2.0
+GOOGLE_CLIENT_ID="your-google-client-id.apps.googleusercontent.com"
+GOOGLE_CLIENT_SECRET="your-google-client-secret"
+# Optional: override auto-detected callback URL (or set to your Vercel proxy callback in production)
+# GOOGLE_REDIRECT_URI="https://your-frontend.vercel.app/api/auth/google/callback"
 
-# AI Provider API Keys
-GEMINI_API_KEY="AIzaSy..."
-OPENAI_API_KEY="sk-..."
-GROQ_API_KEY="gsk_..."
+# Dynamic AI Settings ("gemini", "openai", or "groq")
+AI_PROVIDER="groq"
+AI_MODEL_NAME="llama-3.3-70b-versatile"
+
+# Set the API key for your chosen AI_PROVIDER
+GROQ_API_KEY="your-groq-api-key"
+GEMINI_API_KEY="your-gemini-api-key"
+OPENAI_API_KEY="your-openai-api-key"
 ```
+
+### 2. Frontend (`frontend/.env`)
+
+Copy `frontend/.env.example` to `frontend/.env`:
+
+```env
+VITE_API_BASE_URL=http://localhost:5000
+```
+
+*(Optional frontend overrides: `VITE_CONTACT_EMAIL`, `VITE_GITHUB_REPO_URL`, `VITE_GITHUB_PROFILE_URL`.)*
+
+> **Note for Vercel Deployment:** If you deploy your own fork on Vercel, update the `/api/(.*)` destination URL in `frontend/vercel.json` to point to your own backend URL, and add `https://your-app.vercel.app/api/auth/google/callback` to **Authorized redirect URIs** in Google Cloud Console.
 
 ---
 
-## 🚀 How to Run Locally
+## 🚀 Run Locally
 
 ### Prerequisites
-- Node.js installed on your system
-- A PostgreSQL database instance (or Neon project)
+- Node.js (v18+)
+- A PostgreSQL database (e.g. Neon)
 
-### Setup Backend Server
-1. Navigate to the backend directory:
-   ```bash
-   cd backend
-   ```
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-3. Push database migrations:
-   ```bash
-   npx prisma db push
-   ```
-4. Start development server:
-   ```bash
-   npm run dev
-   ```
+### 1. Start Backend
+```bash
+cd backend
+npm install
+npx prisma db push
+npm run dev
+```
 
-### Setup Frontend Client
-1. Navigate to the frontend directory:
-   ```bash
-   cd ../frontend
-   ```
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-3. Start development server:
-   ```bash
-   npm run dev
-   ```
+### 2. Start Frontend
+```bash
+cd ../frontend
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173` in your browser.
