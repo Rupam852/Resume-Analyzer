@@ -7,7 +7,12 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [token, setToken] = useState(localStorage.getItem('token') || null);
-  const [screen, setScreen] = useState('landing');
+  const [screen, setScreen] = useState(() => {
+    const hasToken =
+      localStorage.getItem('token') ||
+      new URLSearchParams(window.location.search).get('token');
+    return hasToken ? 'dashboard' : 'landing';
+  });
   const [params, setParams] = useState({});
 
   const navigate = (targetScreen, targetParams = {}) => {
