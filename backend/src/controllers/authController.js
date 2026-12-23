@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import prisma from '../config/db.js';
+import { getDailyCreditLimit, syncUserDailyCredits } from '../utils/creditManager.js';
 
 /**
  * Register a new user.
@@ -28,7 +29,9 @@ export async function register(req, res) {
         name,
         email: email.toLowerCase(),
         passwordHash,
-        targetJobRole
+        targetJobRole,
+        dailyCredits: getDailyCreditLimit(),
+        creditsResetAt: new Date()
       }
     });
 
@@ -113,12 +116,17 @@ export async function getProfile(req, res) {
       return res.status(404).json({ error: 'User not found' });
     }
 
+    const syncedUser = await syncUserDailyCredits(user);
+
     res.json({
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      targetJobRole: user.targetJobRole,
-      avatar: user.avatar
+      id: syncedUser.id,
+      name: syncedUser.name,
+      email: syncedUser.email,
+      targetJobRole: syncedUser.targetJobRole,
+      avatar: syncedUser.avatar,
+      dailyCredits: syncedUser.dailyCredits,
+      dailyCreditLimit: getDailyCreditLimit(),
+      creditsResetAt: syncedUser.creditsResetAt
     });
   } catch (error) {
     console.error('Profile fetch error:', error);

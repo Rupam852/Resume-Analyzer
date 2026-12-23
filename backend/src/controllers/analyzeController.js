@@ -3,6 +3,7 @@ import { extractText } from 'unpdf';
 import Tesseract from 'tesseract.js';
 import prisma from '../config/db.js';
 import { analyzeResumeWithAI } from '../utils/aiAnalyzer.js';
+import { syncUserDailyCredits } from '../utils/creditManager.js';
 
 /**
  * Strips HTML tags, scripts, styles, and extracts readable text.
@@ -36,6 +37,22 @@ function extractTextFromHtml(html) {
  */
 export async function analyzeResume(req, res) {
   try {
+    // Check and reset daily credits before processing
+    const currentUser = await prisma.user.findUnique({
+      where: { id: req.user.userId }
+    });
+
+    if (!currentUser) {
+      return res.status(404).json({ error: 'User account not found' });
+    }
+
+    const syncedUser = await syncUserDailyCredits(currentUser);
+    if (syncedUser.dailyCredits <= 0) {
+      return res.status(429).json({
+        error: 'Daily scan credit limit reached (0 credits remaining). Your credits will reset tomorrow.'
+      });
+    }
+
     const { jobDescription, rawResumeText, portfolioUrl } = req.body;
     let resumeText = '';
     let fileName = 'Portfolio Link Analysis';
@@ -196,7 +213,16 @@ export async function analyzeResume(req, res) {
       });
     }
 
-    res.status(201).json(savedAnalysis);
+    // Deduct 1 daily credit after successful AI analysis
+    const updatedUser = await prisma.user.update({
+      where: { id: req.user.userId },
+      data: { dailyCredits: { decrement: 1 } }
+    });
+
+    res.status(201).json({
+      ...savedAnalysis,
+      dailyCredits: Math.max(0, updatedUser.dailyCredits)
+    });
   } catch (error) {
     console.error('Analyze controller error:', error);
     res.status(500).json({ error: 'Internal server error during resume analysis' });

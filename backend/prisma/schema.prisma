@@ -12,11 +12,13 @@ model User {
   name          String
   email         String           @unique
   passwordHash  String
-  targetJobRole String
-  avatar        String?          // Google profile image URL
-  analyses      ResumeAnalysis[]
-  createdAt     DateTime         @default(now())
-  updatedAt     DateTime         @updatedAt
+  targetJobRole  String
+  avatar         String?          // Google profile image URL
+  dailyCredits   Int              @default(5)
+  creditsResetAt DateTime         @default(now())
+  analyses       ResumeAnalysis[]
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
 }
 
 model ResumeAnalysis {

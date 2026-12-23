@@ -128,8 +128,12 @@ export const AuthProvider = ({ children }) => {
     };
   };
 
+  const updateUserCredits = (newCredits) => {
+    setUser((prev) => (prev ? { ...prev, dailyCredits: newCredits } : prev));
+  };
+
   return (
-    <AuthContext.Provider value={{ user, token, loading, login, register, logout, getAuthHeaders, API_URL, loginWithToken, screen, params, navigate }}>
+    <AuthContext.Provider value={{ user, token, loading, login, register, logout, getAuthHeaders, API_URL, loginWithToken, screen, params, navigate, updateUserCredits }}>
       {children}
     </AuthContext.Provider>
   );

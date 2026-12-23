@@ -13,11 +13,16 @@ import {
   Globe,
   Trash2,
   Sparkles,
-  ChevronRight
+  ChevronRight,
+  Zap
 } from 'lucide-react';
 
 const Dashboard = () => {
-  const { token, getAuthHeaders, API_URL, user, navigate } = useContext(AuthContext);
+  const { token, getAuthHeaders, API_URL, user, navigate, updateUserCredits } = useContext(AuthContext);
+
+  const dailyCredits = user?.dailyCredits ?? 5;
+  const dailyLimit = user?.dailyCreditLimit ?? 5;
+  const outOfCredits = dailyCredits <= 0;
 
   const [activeTab, setActiveTab] = useState('upload');
   const [file, setFile] = useState(null);
@@ -147,6 +152,9 @@ const Dashboard = () => {
           }
         }
       );
+      if (typeof response.data.dailyCredits === 'number') {
+        updateUserCredits(response.data.dailyCredits);
+      }
       navigate('results', { id: response.data.id });
     } catch (err) {
       console.error('Analysis submission failed:', err);
@@ -190,14 +198,42 @@ const Dashboard = () => {
 
       <div className="max-w-7xl mx-auto relative z-10 space-y-6">
         {/* Page Header */}
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-            Resume Analyzer
-          </h1>
-          <p className="text-sm text-muted mt-1">
-            Submit your resume and optionally match it against a target job description.
-          </p>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+              Resume Analyzer
+            </h1>
+            <p className="text-sm text-muted mt-1">
+              Submit your resume and optionally match it against a target job description.
+            </p>
+          </div>
+          <div
+            className={`inline-flex items-center gap-2 self-start sm:self-auto px-3.5 py-2 rounded-full border text-xs font-semibold tabular-nums ${
+              dailyCredits === 0
+                ? 'bg-danger/15 border-danger/25 text-danger'
+                : dailyCredits === 1
+                ? 'bg-warning/15 border-warning/25 text-warning'
+                : 'bg-primary/12 border-primary/25 text-primary'
+            }`}
+          >
+            <Zap className="w-3.5 h-3.5 shrink-0" />
+            <span>
+              {dailyCredits} / {dailyLimit} Daily Credits
+            </span>
+          </div>
         </div>
+
+        {outOfCredits && (
+          <div
+            role="alert"
+            className="p-4 rounded-2xl border border-danger/30 bg-danger/10 text-danger text-xs sm:text-sm flex items-start gap-2.5"
+          >
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+            <span>
+              You have used all {dailyLimit} daily scan credits. Your credits will automatically reset tomorrow.
+            </span>
+          </div>
+        )}
 
         {/* Main 2-Column Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
@@ -366,11 +402,17 @@ const Dashboard = () => {
               {/* Submit Button */}
               <button
                 type="submit"
-                disabled={loading}
+                disabled={loading || outOfCredits}
                 className="w-full py-3 px-5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-semibold shadow-sm active:scale-[0.98] transition-all duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-content1"
               >
                 <Sparkles className="w-4 h-4" />
-                <span>{loading ? 'Analyzing Resume...' : 'Run ATS Analysis'}</span>
+                <span>
+                  {outOfCredits
+                    ? 'Daily Credit Limit Reached'
+                    : loading
+                    ? 'Analyzing Resume...'
+                    : 'Run ATS Analysis (1 Credit)'}
+                </span>
               </button>
             </form>
           </div>
