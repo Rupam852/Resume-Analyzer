@@ -14,6 +14,7 @@ import ContactPage from './pages/ContactPage.jsx';
 
 function MainLayout() {
   const { screen, loading, token } = useContext(AuthContext);
+  const showFooter = !(loading && token) && screen !== 'dashboard' && screen !== 'results';
 
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground">
@@ -47,7 +48,7 @@ function MainLayout() {
           </>
         )}
       </div>
-      <Footer />
+      {showFooter && <Footer />}
     </div>
   );
 }
