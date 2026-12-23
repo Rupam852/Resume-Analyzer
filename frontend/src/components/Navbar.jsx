@@ -20,6 +20,7 @@ const Navbar = () => {
   const [renderedScheme, setRenderedScheme] = useState(getRenderedScheme);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [fadingOut, setFadingOut] = useState(false);
   const [signingIn, setSigningIn] = useState(false);
 
   useEffect(() => {
@@ -36,10 +37,14 @@ const Navbar = () => {
   const confirmLogout = () => {
     setLoggingOut(true);
     setTimeout(() => {
-      logout();
-      setLoggingOut(false);
-      setShowLogoutModal(false);
-    }, 260);
+      setFadingOut(true);
+      setTimeout(() => {
+        logout();
+        setFadingOut(false);
+        setLoggingOut(false);
+        setShowLogoutModal(false);
+      }, 220);
+    }, 450);
   };
 
   useEffect(() => {
@@ -229,25 +234,31 @@ const Navbar = () => {
         aria-labelledby="logout-modal-title"
         onClick={() => !loggingOut && setShowLogoutModal(false)}
         className={`fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 transition-opacity duration-200 ${
-          loggingOut ? 'opacity-0' : 'opacity-100'
+          fadingOut ? 'opacity-0' : 'opacity-100'
         }`}
       >
         <div
           onClick={(e) => e.stopPropagation()}
           className={`heroui-card max-w-sm w-full p-6 text-center space-y-5 transition-all duration-200 ${
-            loggingOut ? 'scale-95 opacity-0' : 'scale-100 opacity-100'
+            fadingOut ? 'scale-95 opacity-0' : 'scale-100 opacity-100'
           }`}
         >
           <div className="w-12 h-12 mx-auto rounded-2xl bg-danger/15 border border-danger/25 flex items-center justify-center text-danger">
-            <LogOut className="w-5 h-5" />
+            {loggingOut ? (
+              <span className="w-5 h-5 rounded-full border-2 border-danger border-t-transparent animate-spin" />
+            ) : (
+              <LogOut className="w-5 h-5" />
+            )}
           </div>
 
           <div className="space-y-1.5">
             <h2 id="logout-modal-title" className="text-lg font-bold text-foreground">
-              Sign out of your account?
+              {loggingOut ? 'Signing you out...' : 'Sign out of your account?'}
             </h2>
             <p className="text-xs sm:text-sm text-muted leading-relaxed">
-              You will need to sign in again to access your dashboard and scan history.
+              {loggingOut
+                ? 'Clearing your session safely.'
+                : 'You will need to sign in again to access your dashboard and scan history.'}
             </p>
           </div>
 
@@ -264,7 +275,7 @@ const Navbar = () => {
               type="button"
               disabled={loggingOut}
               onClick={confirmLogout}
-              className="py-2.5 px-4 rounded-xl bg-danger hover:bg-danger/90 text-danger-foreground text-sm font-semibold transition-all active:scale-[0.98] cursor-pointer disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
+              className="py-2.5 px-4 rounded-xl bg-danger hover:bg-danger/90 text-danger-foreground text-sm font-semibold transition-all active:scale-[0.98] cursor-pointer disabled:opacity-75 inline-flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
             >
               {loggingOut ? 'Signing out...' : 'Sign Out'}
             </button>
