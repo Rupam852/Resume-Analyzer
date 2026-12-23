@@ -1,16 +1,18 @@
 import React, { useState, useEffect, useContext } from 'react';
 import axios from 'axios';
 import { AuthContext } from '../context/AuthContext.jsx';
-import { 
-  ArrowLeft, 
-  TrendingUp, 
-  AlertTriangle, 
-  HelpCircle, 
-  ListChecks, 
-  FileText, 
+import {
+  ArrowLeft,
+  TrendingUp,
+  AlertTriangle,
+  HelpCircle,
+  ListChecks,
+  FileText,
   ShieldAlert,
   Award,
-  Download
+  Download,
+  CheckCircle2,
+  XCircle
 } from 'lucide-react';
 
 const ResultsView = () => {
@@ -29,7 +31,7 @@ const ResultsView = () => {
       } catch (err) {
         console.error('Failed to load analysis results:', err);
         setError(
-          err.response?.data?.error || 
+          err.response?.data?.error ||
           'Failed to retrieve analysis records. It may have been deleted or access is restricted.'
         );
       } finally {
@@ -42,11 +44,11 @@ const ResultsView = () => {
 
   if (loading) {
     return (
-      <div className="flex h-[calc(100vh-76px)] items-center justify-center bg-neobg text-white relative">
-        <div className="bg-grid-glow"></div>
-        <div className="flex flex-col items-center gap-4 relative z-10 font-mono">
-          <div className="h-10 w-10 animate-spin rounded-full border-2 border-necyan border-t-transparent"></div>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-500">RETRIEVING EVALUATION REPORT...</p>
+      <div className="flex-grow flex items-center justify-center bg-background text-foreground relative">
+        <div className="heroui-ambient" />
+        <div className="flex flex-col items-center gap-4 relative z-10">
+          <div className="h-9 w-9 animate-spin rounded-full border-3 border-primary border-t-transparent" />
+          <p className="text-xs font-medium text-zinc-400">Loading evaluation report...</p>
         </div>
       </div>
     );
@@ -54,20 +56,23 @@ const ResultsView = () => {
 
   if (error || !analysis) {
     return (
-      <div className="min-h-[calc(100vh-76px)] bg-neobg flex items-center justify-center p-4 relative">
-        <div className="bg-grid-glow"></div>
-        <div className="bg-zinc-950 border border-white/5 max-w-md w-full p-8 rounded-2xl shadow-neo text-center relative z-10">
-          <ShieldAlert className="w-12 h-12 mx-auto mb-4 text-rose-400" />
-          <h3 className="text-base font-bold text-white mb-2 uppercase">System Fault Recovery</h3>
-          <p className="text-zinc-500 text-xs leading-relaxed mb-6 font-mono uppercase">
+      <div className="flex-grow bg-background flex items-center justify-center p-4 relative">
+        <div className="heroui-ambient" />
+        <div className="heroui-card max-w-md w-full p-8 text-center relative z-10">
+          <div className="w-12 h-12 mx-auto mb-4 rounded-2xl bg-danger/15 border border-danger/25 flex items-center justify-center text-danger">
+            <ShieldAlert className="w-6 h-6" />
+          </div>
+          <h2 className="text-lg font-bold text-foreground mb-2">Report Unavailable</h2>
+          <p className="text-zinc-400 text-sm leading-relaxed mb-6">
             {error || 'The requested analysis record is inaccessible or does not exist.'}
           </p>
           <button
+            type="button"
             onClick={() => navigate('dashboard')}
-            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl border border-white/10 bg-gradient-to-r from-neogreen to-necyan text-black font-semibold text-xs uppercase shadow-sm hover:opacity-90 active:scale-95 transition-all cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm active:scale-[0.97] transition-all cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
-            Return to Console
+            Back to Dashboard
           </button>
         </div>
       </div>
@@ -80,7 +85,7 @@ const ResultsView = () => {
     try {
       const parsed = JSON.parse(data);
       return Array.isArray(parsed) ? parsed : [];
-    } catch (e) {
+    } catch {
       return [];
     }
   };
@@ -90,7 +95,6 @@ const ResultsView = () => {
   const structuralImprovements = parseJsonArray(analysis.structuralImprovements);
   const missingKeywords = parseJsonArray(analysis.missingKeywords);
 
-  // Parse raw response for red flags and impact scores (backwards compatible)
   let rawResponse = {};
   try {
     if (analysis.rawAiResponse) {
@@ -101,115 +105,105 @@ const ResultsView = () => {
   }
 
   const redFlags = parseJsonArray(rawResponse.redFlags);
-  const quantifiableImpactScore = rawResponse.quantifiableImpactScore !== undefined 
-    ? rawResponse.quantifiableImpactScore 
+  const quantifiableImpactScore = rawResponse.quantifiableImpactScore !== undefined
+    ? rawResponse.quantifiableImpactScore
     : 0;
 
-  // Score metrics
+  const getSemanticTone = (val) => {
+    if (val >= 80) {
+      return {
+        hex: '#17c964',
+        text: 'text-success',
+        chip: 'bg-success/15 border-success/25 text-success',
+        bar: 'bg-success'
+      };
+    }
+    if (val >= 50) {
+      return {
+        hex: '#f5a524',
+        text: 'text-warning',
+        chip: 'bg-warning/15 border-warning/25 text-warning',
+        bar: 'bg-warning'
+      };
+    }
+    return {
+      hex: '#f31260',
+      text: 'text-danger',
+      chip: 'bg-danger/15 border-danger/25 text-danger',
+      bar: 'bg-danger'
+    };
+  };
+
   const score = analysis.atsScore;
-  let scoreColor = '#f43f5e'; // rose-500
-  let scoreBg = 'bg-rose-500/5';
-  let scoreBorder = 'border-rose-500/20';
-  let scoreText = 'text-rose-400';
+  const scoreTone = getSemanticTone(score);
+  const impactTone = getSemanticTone(quantifiableImpactScore);
 
-  if (score >= 80) {
-    scoreColor = '#10b981'; // emerald-500
-    scoreBg = 'bg-emerald-500/5';
-    scoreBorder = 'border-emerald-500/20';
-    scoreText = 'text-emerald-400';
-  } else if (score >= 50) {
-    scoreColor = '#f59e0b'; // amber-500
-    scoreBg = 'bg-amber-500/5';
-    scoreBorder = 'border-amber-500/20';
-    scoreText = 'text-amber-400';
-  }
-
-  // Impact metrics
-  let impactColor = '#f43f5e'; // rose-500
-  let impactBg = 'bg-rose-500/5';
-  let impactBorder = 'border-rose-500/20';
-  let impactText = 'text-rose-400';
-
-  if (quantifiableImpactScore >= 80) {
-    impactColor = '#10b981'; // emerald-500
-    impactBg = 'bg-emerald-500/5';
-    impactBorder = 'border-emerald-500/20';
-    impactText = 'text-emerald-400';
-  } else if (quantifiableImpactScore >= 50) {
-    impactColor = '#f59e0b'; // amber-500
-    impactBg = 'bg-amber-500/5';
-    impactBorder = 'border-amber-500/20';
-    impactText = 'text-amber-400';
-  }
-
-  // Calculate SVG circular arc gauge params
-  const radius = 50;
-  const strokeWidth = 6;
+  const radius = 52;
+  const strokeWidth = 8;
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference - (score / 100) * circumference;
 
   return (
-    <div className="min-h-[calc(100vh-76px)] bg-neobg text-zinc-100 p-4 md:p-8 relative overflow-hidden">
-      <div className="bg-grid-glow"></div>
-      
+    <div className="flex-grow bg-background text-foreground px-4 sm:px-6 lg:px-8 py-8 relative overflow-hidden">
+      <div className="heroui-ambient" />
+
       <div className="max-w-7xl mx-auto space-y-6 relative z-10">
-        
-        {/* Navigation & Title */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/5 pb-6">
-          <div className="flex items-center gap-4">
+        {/* Header Bar */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-divider pb-5">
+          <div className="flex items-center gap-3.5">
             <button
+              type="button"
               onClick={() => navigate('dashboard')}
-              className="p-3 rounded-xl border border-white/5 bg-white/[0.01] hover:bg-white/[0.03] text-white shadow-sm transition-all cursor-pointer shrink-0"
+              aria-label="Back to Dashboard"
+              className="p-2.5 rounded-xl border border-divider bg-content1 hover:bg-content2 text-foreground transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <FileText className="w-3.5 h-3.5 text-zinc-500" />
-                <span className="font-mono text-[9px] text-zinc-500 uppercase tracking-widest">{analysis.fileName}</span>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 text-xs text-zinc-400 mb-0.5">
+                <FileText className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate max-w-[260px] sm:max-w-md">{analysis.fileName}</span>
               </div>
-              <h1 className="text-lg font-bold text-white tracking-wide uppercase">
-                Analysis Report Ledger
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+                ATS Evaluation Report
               </h1>
             </div>
           </div>
 
-          <div className="flex items-center gap-3 no-print">
-            <div className="px-3.5 py-1.5 rounded-lg border border-white/5 bg-white/[0.01] font-mono text-[9px] font-bold tracking-wider text-zinc-500 uppercase">
-              ENGINE: {analysis.providerUsed.toUpperCase()} ({analysis.modelUsed})
-            </div>
+          <div className="flex flex-wrap items-center gap-2.5 no-print">
+            <span className="px-3 py-1.5 rounded-full border border-divider bg-content1 text-xs font-medium text-zinc-300">
+              {analysis.providerUsed.toUpperCase()} · <span className="font-mono text-[11px] text-zinc-400">{analysis.modelUsed}</span>
+            </span>
             <button
+              type="button"
               onClick={() => window.print()}
-              className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-xs font-semibold uppercase transition-all duration-200 cursor-pointer shadow-sm text-zinc-300 hover:text-white"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary/15 hover:bg-primary/25 border border-primary/25 text-primary text-xs sm:text-sm font-semibold active:scale-[0.97] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
-              <Download className="w-3.5 h-3.5 text-neogreen" />
-              Download PDF
+              <Download className="w-4 h-4" />
+              <span>Export PDF</span>
             </button>
           </div>
         </div>
 
-        {/* Top Score Matrix Dashboard Card */}
-        <div className="bg-white/[0.02] border border-white/5 p-6 md:p-8 rounded-2xl shadow-neo backdrop-blur-md grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
-          
-          {/* Score Circle Gauge */}
+        {/* Top Score Summary Card */}
+        <div className="heroui-card p-6 sm:p-8 grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
+          {/* Circular Progress Gauge */}
           <div className="flex flex-col items-center justify-center">
             <div className="relative w-36 h-36 flex items-center justify-center">
-              <svg className="w-full h-full transform -rotate-90">
-                {/* Background Ring */}
+              <svg className="w-full h-full -rotate-90" viewBox="0 0 144 144" aria-hidden="true">
                 <circle
                   cx="72"
                   cy="72"
                   r={radius}
-                  stroke="rgba(255, 255, 255, 0.03)"
+                  stroke="rgba(255, 255, 255, 0.08)"
                   strokeWidth={strokeWidth}
                   fill="transparent"
                 />
-                {/* Score Arc */}
                 <circle
                   cx="72"
                   cy="72"
                   r={radius}
-                  stroke={scoreColor}
+                  stroke={scoreTone.hex}
                   strokeWidth={strokeWidth}
                   strokeDasharray={circumference}
                   strokeDashoffset={strokeDashoffset}
@@ -218,70 +212,74 @@ const ResultsView = () => {
                   className="transition-all duration-700 ease-out"
                 />
               </svg>
-              {/* Central Text */}
               <div className="absolute text-center">
-                <span className={`text-4xl font-extrabold font-mono tracking-tighter ${scoreText}`}>
+                <span className={`text-3xl sm:text-4xl font-bold tabular-nums tracking-tight ${scoreTone.text}`}>
                   {score}%
                 </span>
-                <span className="block text-[8px] font-mono text-zinc-500 uppercase font-bold tracking-widest mt-1">
-                  ATS MATCH
+                <span className="block text-[11px] font-medium text-zinc-400 mt-0.5">
+                  ATS Match
                 </span>
               </div>
             </div>
           </div>
 
-          {/* Probability Indicator / Badge */}
-          <div className="md:col-span-2 space-y-4">
+          {/* Metrics & Classification */}
+          <div className="md:col-span-2 space-y-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <span className="font-mono text-[9px] font-semibold text-zinc-500 uppercase tracking-widest block mb-2">
-                  ESTIMATED SHORTLIST ODDS
+              <div className="p-4 rounded-xl bg-content2/40 border border-divider">
+                <span className="text-xs font-medium text-zinc-400 block mb-2">
+                  Estimated Shortlist Odds
                 </span>
-                <div className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border ${scoreBorder} ${scoreBg} text-white text-xs font-semibold shadow-sm uppercase`}>
-                  <Award className="w-4.5 h-4.5 shrink-0" style={{ color: scoreColor }} />
+                <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-semibold ${scoreTone.chip}`}>
+                  <Award className="w-4 h-4 shrink-0" />
                   <span>{analysis.shortlistProbability}</span>
                 </div>
               </div>
 
               {quantifiableImpactScore > 0 && (
-                <div>
-                  <span className="font-mono text-[9px] font-semibold text-zinc-500 uppercase tracking-widest block mb-2">
-                    QUANTIFIABLE IMPACT MATCH
-                  </span>
-                  <div className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border ${impactBorder} ${impactBg} text-white text-xs font-semibold shadow-sm uppercase`}>
-                    <TrendingUp className="w-4 h-4 shrink-0 font-bold" style={{ color: impactColor }} />
-                    <span className={`${impactText} font-mono font-bold mr-1`}>{quantifiableImpactScore}%</span>
-                    <span className="text-zinc-300">Metrics Coverage</span>
+                <div className="p-4 rounded-xl bg-content2/40 border border-divider">
+                  <div className="flex items-center justify-between text-xs mb-2">
+                    <span className="font-medium text-zinc-400">Quantifiable Impact</span>
+                    <span className={`font-semibold tabular-nums ${impactTone.text}`}>
+                      {quantifiableImpactScore}%
+                    </span>
+                  </div>
+                  <div className="w-full h-2 rounded-full bg-content3 overflow-hidden">
+                    <div
+                      className={`h-full rounded-full transition-all duration-500 ${impactTone.bar}`}
+                      style={{ width: `${Math.min(100, Math.max(0, quantifiableImpactScore))}%` }}
+                    />
                   </div>
                 </div>
               )}
             </div>
 
-            <div className="pt-1">
-              <span className="font-mono text-[9px] font-semibold text-zinc-500 uppercase tracking-widest block mb-2">
-                EVALUATION CLASSIFICATION
-              </span>
-              <p className="text-zinc-400 text-xs leading-relaxed max-w-xl font-light">
-                {score >= 80 
-                  ? "SYSTEM RECON: Strong ATS alignment. Structure, keywords, and quantifiers exhibit high compatibility with the specified job role matrices."
+            <div>
+              <h2 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">
+                Evaluation Summary
+              </h2>
+              <p className="text-zinc-300 text-sm leading-relaxed">
+                {score >= 80
+                  ? 'Strong ATS alignment. Structure, keywords, and quantifiable achievements show high compatibility with the target role.'
                   : score >= 50
-                  ? "SYSTEM RECON: Moderate ATS alignment. Core keywords are registered, but critical structural improvements are required to pass stricter screening thresholds."
-                  : "SYSTEM RECON: Critical alignment gaps detected. System alerts flag multiple missing keywords, weak impact metrics, and structural formats."
-                }
+                  ? 'Moderate ATS alignment. Core skills are present, but targeted keyword additions and structural refinements are recommended.'
+                  : 'Significant alignment gaps detected. Review the missing keywords, red flags, and structural recommendations below before applying.'}
               </p>
             </div>
           </div>
-
         </div>
 
-        {/* Red Flags Alert Box */}
-        {redFlags && redFlags.length > 0 && (
-          <div className="bg-rose-500/5 border border-rose-500/15 p-5 rounded-2xl shadow-sm space-y-2">
-            <div className="font-bold flex items-center gap-2 uppercase tracking-wide text-rose-400 text-xs font-mono">
-              <AlertTriangle className="w-4.5 h-4.5 text-rose-400 shrink-0 animate-pulse" />
-              Critical ATS Red Flags Detected
+        {/* Red Flags Alert */}
+        {redFlags.length > 0 && (
+          <div
+            role="alert"
+            className="rounded-2xl border border-danger/25 bg-danger/10 p-5 space-y-2.5"
+          >
+            <div className="font-semibold flex items-center gap-2 text-danger text-sm">
+              <AlertTriangle className="w-4 h-4 shrink-0" />
+              <span>Critical ATS Red Flags</span>
             </div>
-            <ul className="list-disc pl-5 space-y-1.5 font-sans font-light text-zinc-300 text-xs md:text-sm">
+            <ul className="list-disc pl-5 space-y-1.5 text-zinc-200 text-sm">
               {redFlags.map((flag, idx) => (
                 <li key={idx} className="leading-relaxed">{flag}</li>
               ))}
@@ -289,23 +287,20 @@ const ResultsView = () => {
           </div>
         )}
 
-        {/* Feature Columns: Strengths and Weaknesses */}
+        {/* Strengths & Weaknesses */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          
-          {/* Core Strengths */}
-          <div className="bg-white/[0.02] border border-white/5 p-6 rounded-2xl shadow-neo backdrop-blur-md border-l-4 border-l-emerald-500">
-            <h3 className="text-base font-bold text-white mb-4 flex items-center gap-2 uppercase tracking-wide">
-              <TrendingUp className="w-5 h-5 text-emerald-400" />
+          <div className="heroui-card p-6 border-t-2 border-t-success">
+            <h2 className="text-base font-semibold text-foreground mb-4 flex items-center gap-2">
+              <TrendingUp className="w-5 h-5 text-success" />
               Core Strengths
-            </h3>
-            
+            </h2>
             {strengths.length === 0 ? (
-              <p className="text-zinc-600 font-mono text-xs uppercase">No critical strengths recorded.</p>
+              <p className="text-zinc-500 text-sm">No strengths recorded.</p>
             ) : (
               <ul className="space-y-3">
                 {strengths.map((str, idx) => (
-                  <li key={idx} className="flex gap-2.5 text-xs md:text-sm leading-relaxed text-zinc-300 font-light">
-                    <span className="text-emerald-400 font-bold select-none shrink-0 font-mono">✓</span>
+                  <li key={idx} className="flex gap-2.5 text-sm leading-relaxed text-zinc-300">
+                    <CheckCircle2 className="w-4 h-4 text-success shrink-0 mt-0.5" />
                     <span>{str}</span>
                   </li>
                 ))}
@@ -313,80 +308,81 @@ const ResultsView = () => {
             )}
           </div>
 
-          {/* Critical Weaknesses */}
-          <div className="bg-white/[0.02] border border-white/5 p-6 rounded-2xl shadow-neo backdrop-blur-md border-l-4 border-l-rose-500">
-            <h3 className="text-base font-bold text-white mb-4 flex items-center gap-2 uppercase tracking-wide">
-              <AlertTriangle className="w-5 h-5 text-rose-400" />
-              Critical Weaknesses
-            </h3>
-            
+          <div className="heroui-card p-6 border-t-2 border-t-danger">
+            <h2 className="text-base font-semibold text-foreground mb-4 flex items-center gap-2">
+              <AlertTriangle className="w-5 h-5 text-danger" />
+              Areas for Improvement
+            </h2>
             {weaknesses.length === 0 ? (
-              <p className="text-zinc-600 font-mono text-xs uppercase">No critical flaws detected.</p>
+              <p className="text-zinc-500 text-sm">No critical weaknesses detected.</p>
             ) : (
               <ul className="space-y-3">
                 {weaknesses.map((weak, idx) => (
-                  <li key={idx} className="flex gap-2.5 text-xs md:text-sm leading-relaxed text-zinc-300 font-light">
-                    <span className="text-rose-400 font-bold select-none shrink-0 font-mono">✗</span>
+                  <li key={idx} className="flex gap-2.5 text-sm leading-relaxed text-zinc-300">
+                    <XCircle className="w-4 h-4 text-danger shrink-0 mt-0.5" />
                     <span>{weak}</span>
                   </li>
                 ))}
               </ul>
             )}
           </div>
-
         </div>
 
-        {/* Missing Keywords Module */}
-        <div className="bg-white/[0.02] border border-white/5 p-6 rounded-2xl shadow-neo backdrop-blur-md">
-          <h3 className="text-base font-bold text-white mb-1.5 flex items-center gap-2 uppercase tracking-wide">
-            <HelpCircle className="w-5 h-5 text-necyan" />
-            Missing Industry Keywords
-          </h3>
-          <p className="text-zinc-500 text-xs font-mono mb-6 uppercase tracking-wider">
-            KEYWORDS TO INCORPORATE TO EXPEDITE PARSER COMPATIBILITY
-          </p>
-          
+        {/* Missing Industry Keywords */}
+        <div className="heroui-card p-6">
+          <div className="mb-4">
+            <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
+              <HelpCircle className="w-5 h-5 text-primary" />
+              Missing Industry Keywords
+            </h2>
+            <p className="text-xs text-zinc-400 mt-1">
+              Incorporate relevant terms naturally into your experience and skills sections.
+            </p>
+          </div>
+
           {missingKeywords.length === 0 ? (
-            <div className="p-5 border border-dashed border-white/10 rounded-xl bg-white/[0.01] font-mono text-xs text-center text-zinc-500 uppercase">
-              No missing keywords detected. Keyword coverage is optimized.
+            <div className="p-5 border border-dashed border-divider rounded-xl bg-content2/20 text-sm text-center text-zinc-400">
+              No missing keywords detected. Your keyword coverage looks strong.
             </div>
           ) : (
-            <div className="flex flex-wrap gap-2.5">
+            <div className="flex flex-wrap gap-2">
               {missingKeywords.map((word, idx) => (
-                <div 
+                <span
                   key={idx}
-                  className="px-3.5 py-1.8 rounded-lg border border-white/5 bg-white/[0.01] hover:border-necyan/30 text-white font-mono text-xs font-semibold shadow-sm transition-all cursor-default"
+                  className="px-3 py-1.5 rounded-full border border-primary/25 bg-primary/10 text-primary text-xs font-medium"
                 >
-                  {word.toUpperCase()}
-                </div>
+                  {word}
+                </span>
               ))}
             </div>
           )}
         </div>
 
         {/* Structural Improvements Checklist */}
-        <div className="bg-white/[0.02] border border-white/5 p-6 rounded-2xl shadow-neo backdrop-blur-md">
-          <h3 className="text-base font-bold text-white mb-1.5 flex items-center gap-2 uppercase tracking-wide">
-            <ListChecks className="w-5 h-5 text-neoyellow" />
-            Structural Improvements Checklist
-          </h3>
-          <p className="text-zinc-500 text-xs font-mono mb-6 uppercase tracking-wider">
-            ACTIONABLE RE-FORMATTING DIRECTIONS TO OPTIMIZE READABILITY
-          </p>
-          
+        <div className="heroui-card p-6">
+          <div className="mb-4">
+            <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
+              <ListChecks className="w-5 h-5 text-warning" />
+              Structural Recommendations
+            </h2>
+            <p className="text-xs text-zinc-400 mt-1">
+              Actionable formatting and clarity improvements for better ATS parsing.
+            </p>
+          </div>
+
           {structuralImprovements.length === 0 ? (
-            <p className="text-zinc-600 font-mono text-xs uppercase">No structural re-formatting requested.</p>
+            <p className="text-zinc-500 text-sm">No structural changes recommended.</p>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
               {structuralImprovements.map((imp, idx) => (
-                <div 
+                <div
                   key={idx}
-                  className="p-4 rounded-xl border border-white/5 bg-white/[0.01] shadow-sm flex gap-3.5 items-start"
+                  className="p-4 rounded-xl border border-divider bg-content2/30 flex gap-3 items-start"
                 >
-                  <div className="w-6 h-6 rounded-md border border-white/5 bg-amber-500/10 text-amber-400 shrink-0 text-xs font-bold font-mono flex items-center justify-center">
-                    {String(idx + 1).padStart(2, '0')}
-                  </div>
-                  <p className="text-zinc-300 text-xs md:text-sm leading-relaxed font-light">
+                  <span className="w-6 h-6 rounded-lg bg-warning/15 border border-warning/25 text-warning shrink-0 text-xs font-semibold tabular-nums flex items-center justify-center">
+                    {idx + 1}
+                  </span>
+                  <p className="text-zinc-300 text-sm leading-relaxed">
                     {imp}
                   </p>
                 </div>
@@ -395,18 +391,17 @@ const ResultsView = () => {
           )}
         </div>
 
-        {/* Job Description Log (if present) */}
+        {/* Job Description Log */}
         {analysis.targetJobDescription && (
-          <div className="bg-white/[0.02] border border-white/5 p-6 rounded-2xl shadow-neo backdrop-blur-md">
-            <h3 className="font-mono text-[9px] font-semibold text-zinc-500 uppercase tracking-widest mb-3">
-              RECORDED TARGET JOB DESCRIPTION MATRIX
-            </h3>
-            <div className="p-4 bg-black/35 rounded-xl border border-white/5 font-mono text-[10px] text-zinc-500 max-h-40 overflow-y-auto whitespace-pre-wrap leading-relaxed">
+          <div className="heroui-card p-6">
+            <h2 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-3">
+              Target Job Description Used
+            </h2>
+            <div className="p-4 bg-content2/40 rounded-xl border border-divider text-xs text-zinc-400 max-h-40 overflow-y-auto whitespace-pre-wrap leading-relaxed">
               {analysis.targetJobDescription}
             </div>
           </div>
         )}
-
       </div>
     </div>
   );

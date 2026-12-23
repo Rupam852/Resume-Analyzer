@@ -1,100 +1,119 @@
 import React, { useContext } from 'react';
 import { AuthContext } from '../context/AuthContext.jsx';
-import { Terminal, ShieldAlert, Cpu, Sparkles, CheckCircle, ArrowRight } from 'lucide-react';
+import { ShieldAlert, Cpu, Sparkles, CheckCircle2, ArrowRight, FileSearch } from 'lucide-react';
 
 const LandingPage = () => {
   const { user, navigate } = useContext(AuthContext);
 
   const features = [
     {
-      icon: <Cpu className="w-6 h-6 text-necyan" />,
-      title: "ATS Simulator Matrix",
-      desc: "Run your resume against simulated enterprise parsing models to expose keyword density and alignment gaps instantly.",
-      color: "bg-[#0c0f1d] border-[#0c3a54]"
+      icon: <Cpu className="w-5 h-5 text-primary" />,
+      badge: 'ATS Engine',
+      title: 'ATS Simulator Matrix',
+      desc: 'Run your resume against enterprise parsing models to expose keyword density, formatting issues, and role alignment gaps in seconds.',
+      iconBg: 'bg-primary/15 border-primary/25',
     },
     {
-      icon: <ShieldAlert className="w-6 h-6 text-neopink" />,
-      title: "Structural Health Check",
-      desc: "Flush out passive voice, weak headers, and non-action summaries that trigger flags in recruiter filters.",
-      color: "bg-[#1d0c12] border-[#540c1e]"
+      icon: <ShieldAlert className="w-5 h-5 text-danger" />,
+      badge: 'Red Flags',
+      title: 'Structural Health Check',
+      desc: 'Detect passive phrasing, weak section headers, missing contact details, and layout patterns that trigger automated rejections.',
+      iconBg: 'bg-danger/15 border-danger/25',
     },
     {
-      icon: <Sparkles className="w-6 h-6 text-neoyellow" />,
-      title: "Multi-Engine Comparison",
-      desc: "Simulate evaluations using the latest Gemini Flash or GPT-4o-mini models depending on backend configuration.",
-      color: "bg-[#1d1c0c] border-[#544a0c]"
+      icon: <Sparkles className="w-5 h-5 text-secondary" />,
+      badge: 'Multi-Model',
+      title: 'Multi-Engine Intelligence',
+      desc: 'Powered by Gemini Flash, OpenAI GPT-4o-mini, or Groq Llama-3.3-70B for fast, structured, and reliable evaluation reports.',
+      iconBg: 'bg-secondary/15 border-secondary/25',
     },
     {
-      icon: <CheckCircle className="w-6 h-6 text-neogreen" />,
-      title: "Recruiter Compatibility",
-      desc: "Extract actionable, quantified improvements. Convert generic sentences into bullet points optimized for recruiters.",
-      color: "bg-[#0c1d11] border-[#0c541b]"
-    }
+      icon: <CheckCircle2 className="w-5 h-5 text-success" />,
+      badge: 'Impact Score',
+      title: 'Quantifiable Impact Insights',
+      desc: 'Measure how well your achievements are backed by real metrics and get clear, prioritized recommendations to improve shortlist odds.',
+      iconBg: 'bg-success/15 border-success/25',
+    },
   ];
 
   return (
-    <div className="min-h-screen bg-neobg text-zinc-100 flex flex-col relative overflow-hidden">
-      {/* Decorative Grid Glow Background */}
-      <div className="bg-grid-glow"></div>
-      
-      {/* Modern Grid Overlay */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.015)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.015)_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_80%,transparent_100%)] pointer-events-none"></div>
+    <div className="flex-grow bg-background text-foreground flex flex-col relative overflow-hidden">
+      <div className="heroui-ambient" />
 
-      {/* Main Container */}
-      <main className="flex-grow max-w-7xl mx-auto px-4 md:px-8 py-16 md:py-28 z-10 flex flex-col items-center">
-        {/* Banner Alert badge */}
-        <div className="mb-8 inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-white/5 bg-white/5 text-[11px] font-mono font-medium tracking-wide text-neogreen shadow-sm backdrop-blur-md">
-          <Terminal className="w-3.5 h-3.5" />
-          SYSTEM STABLE: MULTI-ENGINE RESUME PARSER ACTIVE
+      {/* Main Hero + Features */}
+      <main className="flex-grow max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-16 sm:py-24 relative z-10 flex flex-col items-center">
+        {/* HeroUI Flat Chip */}
+        <div className="mb-8 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary/15 border border-primary/25 text-xs font-medium text-primary">
+          <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
+          <span>Multi-Engine AI Resume Evaluator</span>
         </div>
 
         {/* Hero Headline */}
-        <h1 className="text-center font-extrabold tracking-tight text-4xl sm:text-6xl md:text-7xl max-w-5xl leading-[1.05] text-white">
-          Expose your resume to{' '}
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-neogreen via-necyan to-neoyellow">
-            enterprise AI
+        <h1 className="text-center font-bold tracking-tight text-4xl sm:text-5xl md:text-6xl max-w-4xl leading-[1.1] text-foreground">
+          Optimize your resume for{' '}
+          <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#338ef7] to-secondary">
+            enterprise ATS
           </span>{' '}
-          before human recruiters do.
+          before you apply.
         </h1>
 
         {/* Subtitle */}
-        <p className="text-center text-zinc-400 text-sm md:text-lg max-w-3xl mt-6 leading-relaxed">
-          Do not apply blindly. Upload your resume or paste your portfolio link to run immediate verification passes against next-gen AI screening filters.
+        <p className="text-center text-zinc-400 text-base sm:text-lg max-w-2xl mt-6 leading-relaxed">
+          Upload a PDF or image, paste raw resume text, or scan your portfolio link. Get an instant ATS match score, missing keyword list, and printable report.
         </p>
 
-        {/* Large Elegant CTA */}
-        <div className="mt-10 mb-24">
+        {/* CTA Buttons */}
+        <div className="mt-10 mb-20 flex flex-wrap items-center justify-center gap-4">
           <button
+            type="button"
             onClick={() => navigate(user ? 'dashboard' : 'register')}
-            className="group relative inline-flex items-center gap-3 px-8 py-4.5 rounded-xl border border-white/10 text-base md:text-lg font-bold bg-gradient-to-r from-neogreen to-necyan text-black shadow-lg shadow-neogreen/15 hover:shadow-xl hover:shadow-neogreen/25 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
+            className="group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-sm sm:text-base font-semibold shadow-[0_6px_20px_0_rgba(0,111,238,0.4)] active:scale-[0.97] transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
-            Scan Your Resume Now
-            <ArrowRight className="w-5 h-5 group-hover:translate-x-0.5 transition-transform" />
+            <FileSearch className="w-4 h-4" />
+            <span>{user ? 'Open Analyzer' : 'Scan Your Resume'}</span>
+            <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
           </button>
+
+          {!user && (
+            <button
+              type="button"
+              onClick={() => navigate('login')}
+              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-content1 hover:bg-content2 border border-divider text-foreground text-sm sm:text-base font-medium active:scale-[0.97] transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              Sign In
+            </button>
+          )}
         </div>
 
-        {/* Separator Line */}
-        <div className="w-full h-px bg-white/5 mb-16 relative">
-          <div className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 bg-neobg px-6 font-mono text-[10px] tracking-widest text-zinc-500 uppercase">
-            SYSTEM CAPABILITIES
-          </div>
+        {/* Section Divider */}
+        <div className="w-full flex items-center gap-4 mb-12">
+          <div className="h-px flex-grow bg-divider" />
+          <span className="text-xs font-medium text-zinc-400 uppercase tracking-widest">
+            Core Capabilities
+          </span>
+          <div className="h-px flex-grow bg-divider" />
         </div>
 
-        {/* Feature Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
+        {/* HeroUI Bento Feature Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 w-full">
           {features.map((feat, idx) => (
             <div
               key={idx}
-              className="p-6 md:p-8 rounded-2xl border border-white/5 bg-white/[0.02] backdrop-blur-md transition-all duration-300 hover:border-white/10 hover:bg-white/[0.04] shadow-sm flex flex-col sm:flex-row gap-5 items-start"
+              className="heroui-card p-6 sm:p-7 flex flex-col sm:flex-row gap-4 items-start hover:border-zinc-700 transition-colors duration-200"
             >
-              <div className={`p-3.5 rounded-xl border ${feat.color} shrink-0 shadow-sm`}>
+              <div className={`p-3 rounded-xl border ${feat.iconBg} shrink-0`}>
                 {feat.icon}
               </div>
-              <div className="flex-grow">
-                <h3 className="font-semibold text-base text-white tracking-wide mb-2">
-                  {feat.title}
-                </h3>
-                <p className="text-zinc-400 text-sm leading-relaxed font-light">
+              <div className="space-y-1.5">
+                <div className="flex items-center gap-2">
+                  <h2 className="font-semibold text-base text-foreground">
+                    {feat.title}
+                  </h2>
+                  <span className="px-2 py-0.5 rounded-full bg-content2 text-zinc-300 text-[11px] font-medium">
+                    {feat.badge}
+                  </span>
+                </div>
+                <p className="text-zinc-400 text-sm leading-relaxed">
                   {feat.desc}
                 </p>
               </div>
@@ -103,11 +122,14 @@ const LandingPage = () => {
         </div>
       </main>
 
-      {/* Modern Footer */}
-      <footer className="w-full border-t border-white/5 bg-zinc-950/20 py-8 z-10 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 md:px-8 flex flex-col md:flex-row items-center justify-between font-mono text-[9px] text-zinc-500 tracking-wider">
-          <span>© 2026 RESUME ANALYZER.AI — ALL SYSTEMS OPERATIONAL</span>
-          <span className="text-neogreen mt-2 md:mt-0 uppercase">SECURE CRAWLER PROTOCOL ACTIVE</span>
+      {/* Footer */}
+      <footer className="w-full border-t border-divider bg-content1/40 py-6 relative z-10">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-500">
+          <span>© 2026 ResumeAnalyzer.AI. All rights reserved.</span>
+          <span className="inline-flex items-center gap-1.5 text-zinc-400">
+            <span className="w-1.5 h-1.5 rounded-full bg-success" />
+            ATS Parser &amp; Portfolio Crawler Active
+          </span>
         </div>
       </footer>
     </div>

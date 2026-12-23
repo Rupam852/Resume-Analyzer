@@ -12,9 +12,9 @@ function MainLayout() {
   const { screen } = useContext(AuthContext);
 
   return (
-    <div className="flex flex-col min-h-screen bg-neobg">
+    <div className="flex flex-col min-h-screen bg-background text-foreground">
       <Navbar />
-      <div className="flex-grow">
+      <div className="flex-grow flex flex-col">
         {screen === 'landing' && <LandingPage />}
         {screen === 'login' && <Login />}
         {screen === 'register' && <Register />}

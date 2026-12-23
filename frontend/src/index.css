@@ -1,119 +1,166 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
+/* ==========================================================================
+   HeroUI Figma Kit Community Design System Tokens (Dark Theme)
+   ========================================================================== */
 @theme {
-  --font-sans: 'Plus Jakarta Sans', sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
-  
-  --color-neobg: #050508;
-  --color-neocard: rgba(16, 16, 24, 0.75);
-  --color-neogreen: #10b981; /* Emerald Green */
-  --color-necyan: #06b6d4;   /* Cyan Glow */
-  --color-neoyellow: #f59e0b; /* Amber */
-  --color-neopink: #f43f5e;   /* Rose Pink */
-  --color-neoborder: rgba(255, 255, 255, 0.08);
-  --color-neogray: #111118;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Base & Content Surfaces */
+  --color-background: #000000;
+  --color-foreground: #ecedee;
+  --color-content1: #18181b;
+  --color-content2: #27272a;
+  --color-content3: #3f3f46;
+  --color-content4: #52525b;
+  --color-divider: rgba(255, 255, 255, 0.1);
+  --color-default: #3f3f46;
+
+  /* Semantic Brand & Feedback Colors */
+  --color-primary: #006fee;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #9353d3;
+  --color-secondary-foreground: #ffffff;
+  --color-success: #17c964;
+  --color-success-foreground: #000000;
+  --color-warning: #f5a524;
+  --color-warning-foreground: #000000;
+  --color-danger: #f31260;
+  --color-danger-foreground: #ffffff;
+
+  /* HeroUI Radius Scale */
+  --radius-small: 0.5rem;   /* 8px */
+  --radius-medium: 0.75rem; /* 12px */
+  --radius-large: 0.875rem; /* 14px */
 }
 
-@utility border-neo {
-  border: 1px solid rgba(255, 255, 255, 0.08);
+:root {
+  color-scheme: dark;
+  accent-color: var(--color-primary);
+  --scrollbar-thumb: #3f3f46;
+  --scrollbar-track: #09090b;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-width: thin;
 }
 
-@utility border-neo-neon {
-  border: 1px solid rgba(16, 185, 129, 0.4);
-}
-
-@utility shadow-neo {
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7), inset 0 1px 0px rgba(255, 255, 255, 0.05);
-}
-
-@utility shadow-neo-green {
-  box-shadow: 0 0 30px -5px rgba(16, 185, 129, 0.25);
-}
-
-@utility shadow-neo-cyan {
-  box-shadow: 0 0 30px -5px rgba(6, 182, 212, 0.25);
-}
-
-@utility shadow-neo-yellow {
-  box-shadow: 0 0 30px -5px rgba(245, 158, 11, 0.25);
-}
-
-@utility neo-btn {
-  @apply px-6 py-3 rounded-lg font-semibold transition-all duration-200 cursor-pointer shadow-md active:scale-95;
-}
-
-/* Custom Scrollbar for Sleek Aesthetic */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: #050508;
-}
-::-webkit-scrollbar-thumb {
-  background: #27273a;
-  border-radius: 9999px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #10b981;
+/* Legacy WebKit scrollbar fallback when scrollbar-color is unsupported */
+@supports not (scrollbar-color: auto) {
+  :root {
+    scrollbar-width: auto;
+  }
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #52525b;
+  }
 }
 
 body {
-  background-color: #050508;
-  color: #f4f4f5;
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
   overflow-x: hidden;
-  letter-spacing: -0.01em;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
-/* Smooth background grid glow effect */
-.bg-grid-glow {
+/* HeroUI Subtle Ambient Mesh Glow */
+.heroui-ambient {
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-image: radial-gradient(circle at 50% -20%, rgba(16, 185, 129, 0.08), transparent 70%),
-                    radial-gradient(circle at 10% 20%, rgba(6, 182, 212, 0.04), transparent 50%);
+  inset: 0;
+  background-image:
+    radial-gradient(ellipse 65% 45% at 50% -10%, rgba(0, 111, 238, 0.18), transparent 70%),
+    radial-gradient(ellipse 40% 35% at 85% 15%, rgba(147, 83, 211, 0.12), transparent 60%);
   pointer-events: none;
 }
 
-/* Professional Print Styles for PDF Generation */
+/* HeroUI Surface Card Elevation */
+.heroui-card {
+  background-color: var(--color-content1);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-large);
+  box-shadow:
+    0 0 15px 0 rgba(0, 0, 0, 0.06),
+    0 2px 30px 0 rgba(0, 0, 0, 0.25),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+}
+
+/* Modern Form Validation (:user-invalid / :user-valid) */
+.heroui-input {
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.heroui-input:user-invalid {
+  border-color: var(--color-danger);
+  background-color: rgba(243, 18, 96, 0.06);
+}
+
+.heroui-input:user-invalid + .heroui-error-msg {
+  display: flex;
+}
+
+.heroui-input:user-valid {
+  border-color: rgba(23, 201, 100, 0.45);
+}
+
+.heroui-error-msg {
+  display: none;
+}
+
+/* Print Styles for PDF Report Export */
 @media print {
+  :root {
+    color-scheme: light;
+  }
+
   body {
     background: #ffffff !important;
-    color: #09090b !important;
-    font-size: 12pt !important;
+    color: #11181c !important;
+    font-size: 11.5pt !important;
   }
-  
-  nav, button, a, .bg-grid-glow, svg.animate-spin, .no-print {
+
+  nav, button, a, .heroui-ambient, svg.animate-spin, .no-print {
     display: none !important;
   }
 
-  .bg-white\/\[0\.02\], .bg-white\/\[0\.01\], .bg-black\/35 {
+  .heroui-card,
+  .bg-content1,
+  .bg-content2 {
     background: #ffffff !important;
     border: 1px solid #e4e4e7 !important;
     box-shadow: none !important;
   }
 
-  .text-white, .text-zinc-100 {
-    color: #09090b !important;
+  .text-foreground,
+  .text-white,
+  .text-zinc-100,
+  .text-zinc-200 {
+    color: #11181c !important;
   }
 
-  .text-zinc-300, .text-zinc-400, .text-zinc-500 {
-    color: #3f3f46 !important;
+  .text-zinc-300,
+  .text-zinc-400,
+  .text-zinc-500 {
+    color: #52525b !important;
   }
 
-  /* Keep scores visible in black and white */
-  .text-emerald-400 {
-    color: #047857 !important; /* dark emerald */
+  .text-success {
+    color: #0e793c !important;
   }
-  .text-amber-400 {
-    color: #b45309 !important; /* dark amber */
+  .text-warning {
+    color: #b45309 !important;
   }
-  .text-rose-400 {
-    color: #be123c !important; /* dark rose */
+  .text-danger {
+    color: #be123c !important;
   }
 }
-

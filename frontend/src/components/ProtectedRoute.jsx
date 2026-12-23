@@ -12,10 +12,10 @@ const ProtectedRoute = ({ children }) => {
 
   if (loading) {
     return (
-      <div className="flex h-screen items-center justify-center bg-neobg text-zinc-100 font-mono">
+      <div className="flex-grow flex items-center justify-center bg-background text-foreground">
         <div className="flex flex-col items-center gap-4">
-          <div className="h-10 w-10 animate-spin rounded-full border-2 border-neogreen border-t-transparent"></div>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-500">SYNCING DATA MATRICES...</p>
+          <div className="h-9 w-9 animate-spin rounded-full border-3 border-primary border-t-transparent" />
+          <p className="text-xs font-medium text-zinc-400">Loading your workspace...</p>
         </div>
       </div>
     );

@@ -1,25 +1,25 @@
-import React, { useState, useEffect, useContext, useRef } from 'react';
+import React, { useState, useEffect, useContext, useRef, useId } from 'react';
 import axios from 'axios';
 import { AuthContext } from '../context/AuthContext.jsx';
-import { 
-  Upload, 
-  FileText, 
-  AlertCircle, 
-  Terminal, 
-  Clock, 
-  ChevronRight, 
-  BrainCircuit, 
+import {
+  Upload,
+  FileText,
+  AlertCircle,
+  Clock,
+  BrainCircuit,
   CheckCircle2,
   FileSpreadsheet,
   FileCode,
   Globe,
-  Trash2
+  Trash2,
+  Sparkles,
+  ChevronRight
 } from 'lucide-react';
 
 const Dashboard = () => {
   const { token, getAuthHeaders, API_URL, user, navigate } = useContext(AuthContext);
-  
-  const [activeTab, setActiveTab] = useState('upload'); // 'upload', 'text', or 'link'
+
+  const [activeTab, setActiveTab] = useState('upload');
   const [file, setFile] = useState(null);
   const [rawResumeText, setRawResumeText] = useState('');
   const [portfolioUrl, setPortfolioUrl] = useState('');
@@ -32,8 +32,13 @@ const Dashboard = () => {
   const [activeEngine, setActiveEngine] = useState({ provider: 'gemini', model: 'gemini-3.5-flash' });
 
   const fileInputRef = useRef(null);
+  const rawTextId = useId();
+  const portfolioId = useId();
+  const jobDescId = useId();
+  const uploadTabId = useId();
+  const textTabId = useId();
+  const linkTabId = useId();
 
-  // Fetch history and engine info on mount
   useEffect(() => {
     const fetchHistoryAndEngine = async () => {
       try {
@@ -62,9 +67,9 @@ const Dashboard = () => {
   const handleDrag = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    if (e.type === "dragenter" || e.type === "dragover") {
+    if (e.type === 'dragenter' || e.type === 'dragover') {
       setDragActive(true);
-    } else if (e.type === "dragleave") {
+    } else if (e.type === 'dragleave') {
       setDragActive(false);
     }
   };
@@ -73,57 +78,49 @@ const Dashboard = () => {
     e.preventDefault();
     e.stopPropagation();
     setDragActive(false);
-    
+
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      const droppedFile = e.dataTransfer.files[0];
-      validateAndSetFile(droppedFile);
+      validateAndSetFile(e.dataTransfer.files[0]);
     }
   };
 
   const handleFileChange = (e) => {
     if (e.target.files && e.target.files[0]) {
-      const selectedFile = e.target.files[0];
-      validateAndSetFile(selectedFile);
+      validateAndSetFile(e.target.files[0]);
     }
   };
 
   const validateAndSetFile = (selectedFile) => {
     setError('');
-    
-    // Support PDF and standard image MIME types
     const allowedTypes = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png'];
-    
+
     if (!allowedTypes.includes(selectedFile.type)) {
-      setError('System restricted: Only standard PDF, JPG, JPEG, and PNG images are supported.');
+      setError('Only PDF, JPG, JPEG, and PNG files are supported.');
       setFile(null);
       return;
     }
     if (selectedFile.size > 10 * 1024 * 1024) {
-      setError('System restricted: File exceeds 10MB memory allocation.');
+      setError('File size exceeds the 10MB limit.');
       setFile(null);
       return;
     }
     setFile(selectedFile);
   };
 
-  const triggerFileSelect = () => {
-    fileInputRef.current.click();
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
-    
+
     if (activeTab === 'upload' && !file) {
-      setError('Please select or drop a resume PDF/Image file to analyze.');
+      setError('Please select or drop a resume PDF or image file to analyze.');
       return;
     }
     if (activeTab === 'text' && !rawResumeText.trim()) {
-      setError('Please paste your resume text in the field below.');
+      setError('Please paste your resume text before running analysis.');
       return;
     }
     if (activeTab === 'link' && !portfolioUrl.trim()) {
-      setError('Please enter your portfolio website link to analyze.');
+      setError('Please enter your portfolio website URL.');
       return;
     }
 
@@ -141,8 +138,8 @@ const Dashboard = () => {
 
     try {
       const response = await axios.post(
-        `${API_URL}/api/resume/analyze`, 
-        formData, 
+        `${API_URL}/api/resume/analyze`,
+        formData,
         {
           headers: {
             ...getAuthHeaders().headers,
@@ -150,13 +147,11 @@ const Dashboard = () => {
           }
         }
       );
-      
-      // Navigate to results view
       navigate('results', { id: response.data.id });
     } catch (err) {
       console.error('Analysis submission failed:', err);
       setError(
-        err.response?.data?.error || 
+        err.response?.data?.error ||
         'Analysis failed. The server took too long to respond or returned an error.'
       );
       setLoading(false);
@@ -166,257 +161,294 @@ const Dashboard = () => {
   const handleDeleteHistory = async (e, id) => {
     e.preventDefault();
     e.stopPropagation();
-    if (!window.confirm("Are you sure you want to permanently delete this analysis record from your history?")) return;
-    
+    if (!window.confirm('Are you sure you want to permanently delete this analysis record?')) return;
+
     try {
       await axios.delete(`${API_URL}/api/resume/${id}`, getAuthHeaders());
-      setHistory(history.filter(item => item.id !== id));
+      setHistory((prev) => prev.filter((item) => item.id !== id));
     } catch (err) {
       console.error('Failed to delete history record:', err);
       alert(err.response?.data?.error || 'Failed to delete record');
     }
   };
 
-  const getScoreColorClass = (score) => {
-    if (score >= 80) return 'text-emerald-400 border-emerald-500/20 bg-emerald-500/5';
-    if (score >= 50) return 'text-amber-400 border-amber-500/20 bg-amber-500/5';
-    return 'text-rose-400 border-rose-500/20 bg-rose-500/5';
+  const getScoreChipClass = (score) => {
+    if (score >= 80) return 'text-success bg-success/15 border-success/25';
+    if (score >= 50) return 'text-warning bg-warning/15 border-warning/25';
+    return 'text-danger bg-danger/15 border-danger/25';
   };
 
-  return (
-    <div className="min-h-[calc(100vh-76px)] bg-neobg text-zinc-100 p-4 md:p-8 relative overflow-hidden">
-      <div className="bg-grid-glow"></div>
-      
-      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6 relative z-10">
-        
-        {/* Left Column: Upload / Paste Console */}
-        <div className="lg:col-span-2 space-y-6">
-          <div className="bg-white/[0.02] border border-white/5 p-6 rounded-2xl shadow-neo backdrop-blur-md">
-            <h2 className="text-lg font-bold tracking-wide text-white mb-1.5 flex items-center gap-2">
-              <Terminal className="w-5 h-5 text-neogreen" />
-              Analysis Initiation Console
-            </h2>
-            <p className="text-zinc-500 text-xs font-mono mb-6 uppercase tracking-wider">
-              FEED RESUME BYTES, TEXT OR WEBPAGE VECTORS TO SCANNER
-            </p>
+  const tabs = [
+    { key: 'upload', id: uploadTabId, label: 'Upload File', icon: Upload },
+    { key: 'text', id: textTabId, label: 'Paste Text', icon: FileCode },
+    { key: 'link', id: linkTabId, label: 'Portfolio URL', icon: Globe },
+  ];
 
-            {/* Ingestion Method Tabs */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5 p-1 bg-white/[0.02] border border-white/5 rounded-xl mb-6">
-              <button
-                type="button"
-                onClick={() => { setActiveTab('upload'); setError(''); }}
-                className={`py-2 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                  activeTab === 'upload'
-                    ? 'bg-gradient-to-r from-neogreen to-necyan text-black shadow-sm font-bold'
-                    : 'text-zinc-400 hover:text-white'
-                }`}
-              >
-                <Upload className="w-3.5 h-3.5" />
-                Upload PDF/Image
-              </button>
-              <button
-                type="button"
-                onClick={() => { setActiveTab('text'); setError(''); }}
-                className={`py-2 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                  activeTab === 'text'
-                    ? 'bg-gradient-to-r from-neogreen to-necyan text-black shadow-sm font-bold'
-                    : 'text-zinc-400 hover:text-white'
-                }`}
-              >
-                <FileCode className="w-3.5 h-3.5" />
-                Paste Text
-              </button>
-              <button
-                type="button"
-                onClick={() => { setActiveTab('link'); setError(''); }}
-                className={`py-2 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                  activeTab === 'link'
-                    ? 'bg-gradient-to-r from-neogreen to-necyan text-black shadow-sm font-bold'
-                    : 'text-zinc-400 hover:text-white'
-                }`}
-              >
-                <Globe className="w-3.5 h-3.5" />
-                Portfolio Link
-              </button>
+  return (
+    <div className="flex-grow bg-background text-foreground px-4 sm:px-6 lg:px-8 py-8 relative overflow-hidden">
+      <div className="heroui-ambient" />
+
+      <div className="max-w-7xl mx-auto relative z-10 space-y-6">
+        {/* Page Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+              Resume Analyzer
+            </h1>
+            <p className="text-sm text-zinc-400 mt-1">
+              Submit your resume and optionally match it against a target job description.
+            </p>
+          </div>
+          <div className="inline-flex items-center gap-2 self-start sm:self-auto px-3 py-1.5 rounded-full bg-content1 border border-divider text-xs text-zinc-300">
+            <span className="w-2 h-2 rounded-full bg-success" />
+            <span className="font-medium capitalize">{activeEngine.provider}</span>
+            <span className="text-zinc-500">·</span>
+            <span className="font-mono text-[11px] text-zinc-400">{activeEngine.model}</span>
+          </div>
+        </div>
+
+        {/* Main 2-Column Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+          {/* Left Column: Analyzer Card */}
+          <div className="lg:col-span-2 heroui-card p-6 sm:p-7">
+            {/* HeroUI Segmented Tabs */}
+            <div
+              role="tablist"
+              aria-label="Resume input method"
+              className="grid grid-cols-3 gap-1 p-1 bg-content2/70 border border-divider rounded-xl mb-6"
+            >
+              {tabs.map(({ key, id, label, icon: Icon }) => {
+                const selected = activeTab === key;
+                return (
+                  <button
+                    key={key}
+                    id={id}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    onClick={() => {
+                      setActiveTab(key);
+                      setError('');
+                    }}
+                    className={`relative py-2 px-3 rounded-lg text-xs sm:text-sm font-medium transition-all cursor-pointer flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                      selected
+                        ? 'bg-content1 text-foreground shadow-sm border border-divider'
+                        : 'text-zinc-400 hover:text-foreground border border-transparent'
+                    }`}
+                  >
+                    <Icon className={`w-4 h-4 ${selected ? 'text-primary' : ''}`} />
+                    <span>{label}</span>
+                  </button>
+                );
+              })}
             </div>
 
             {error && (
-              <div className="mb-6 p-4 rounded-xl border border-rose-500/25 bg-rose-500/5 text-rose-400 text-xs font-mono flex items-start gap-3 shadow-sm">
-                <AlertCircle className="w-5 h-5 shrink-0 text-rose-400" />
-                <div>
-                  <span className="font-bold">SCAN ERROR DETECTED:</span> {error}
-                </div>
+              <div
+                role="alert"
+                className="mb-6 p-3.5 rounded-xl border border-danger/30 bg-danger/10 text-danger text-xs sm:text-sm flex items-start gap-2.5"
+              >
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{error}</span>
               </div>
             )}
 
             <form onSubmit={handleSubmit} className="space-y-6">
-              {/* Conditional Ingestion Zone */}
-              {activeTab === 'upload' && (
-                <div>
-                  <label className="block text-[11px] font-semibold text-zinc-400 mb-2 uppercase tracking-wider">
-                    1. Resume File (PDF, JPG, PNG - Max 10MB)
-                  </label>
-                  
+              {/* Tab Panel 1: File Upload */}
+              <div role="tabpanel" aria-labelledby={uploadTabId} hidden={activeTab !== 'upload'}>
+                <div className="space-y-2">
+                  <span className="block text-xs font-medium text-zinc-300">
+                    1. Resume File (PDF, JPG, PNG — Max 10MB)
+                  </span>
+
                   <div
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        fileInputRef.current?.click();
+                      }
+                    }}
                     onDragEnter={handleDrag}
                     onDragOver={handleDrag}
                     onDragLeave={handleDrag}
                     onDrop={handleDrop}
-                    onClick={triggerFileSelect}
-                    className={`border border-dashed p-10 rounded-xl flex flex-col items-center justify-center cursor-pointer transition-all duration-200 bg-white/[0.01] ${
-                      dragActive 
-                        ? 'border-neogreen bg-neogreen/5 shadow-sm shadow-neogreen/10' 
-                        : 'border-white/10 hover:border-zinc-500 hover:bg-white/[0.02]'
+                    onClick={() => fileInputRef.current?.click()}
+                    className={`border-2 border-dashed p-9 rounded-xl flex flex-col items-center justify-center cursor-pointer transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                      dragActive
+                        ? 'border-primary bg-primary/10'
+                        : 'border-divider bg-content2/30 hover:border-zinc-500 hover:bg-content2/50'
                     }`}
                   >
                     <input
                       type="file"
                       ref={fileInputRef}
                       onChange={handleFileChange}
-                      accept=".pdf, .jpg, .jpeg, .png"
+                      accept=".pdf,.jpg,.jpeg,.png"
                       className="hidden"
                     />
-                    
-                    <Upload className={`w-10 h-10 mb-4 transition-colors ${dragActive ? 'text-neogreen' : 'text-zinc-500'}`} />
-                    
+
+                    <div className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-3.5 transition-colors ${
+                      dragActive || file ? 'bg-primary/15 text-primary' : 'bg-content2 text-zinc-400'
+                    }`}>
+                      <Upload className="w-6 h-6" />
+                    </div>
+
                     {file ? (
                       <div className="text-center">
-                        <p className="text-neogreen font-semibold text-sm uppercase flex items-center justify-center gap-1.5">
+                        <p className="text-primary font-semibold text-sm flex items-center justify-center gap-1.5">
                           <FileText className="w-4 h-4" />
                           {file.name}
                         </p>
-                        <p className="text-[10px] text-zinc-500 mt-1">
-                          {(file.size / (1024 * 1024)).toFixed(2)} MB — Ready for analysis
+                        <p className="text-xs text-zinc-400 mt-1">
+                          {(file.size / (1024 * 1024)).toFixed(2)} MB · Ready to analyze
                         </p>
                       </div>
                     ) : (
                       <div className="text-center">
-                        <p className="text-xs font-semibold text-white tracking-wide">
-                          Drag & drop file or click to browse
+                        <p className="text-sm font-medium text-foreground">
+                          Drag and drop your resume here, or click to browse
                         </p>
-                        <p className="text-[10px] text-zinc-500 mt-1.5 uppercase font-mono tracking-wider">
-                          Supports text PDFs or clean high-contrast images
+                        <p className="text-xs text-zinc-500 mt-1">
+                          Supports text-based PDFs and high-resolution images
                         </p>
                       </div>
                     )}
                   </div>
                 </div>
-              )}
+              </div>
 
-              {activeTab === 'text' && (
-                <div>
-                  <label className="block text-[11px] font-semibold text-zinc-400 mb-2 uppercase tracking-wider">
+              {/* Tab Panel 2: Raw Text */}
+              <div role="tabpanel" aria-labelledby={textTabId} hidden={activeTab !== 'text'}>
+                <div className="space-y-2">
+                  <label htmlFor={rawTextId} className="block text-xs font-medium text-zinc-300">
                     1. Paste Resume Content
                   </label>
                   <textarea
+                    id={rawTextId}
                     value={rawResumeText}
                     onChange={(e) => setRawResumeText(e.target.value)}
-                    placeholder="Copy and paste the raw text from your resume (contact information, experience, education, projects, skills)..."
-                    rows={10}
-                    className="w-full bg-white/[0.01] border border-white/5 rounded-xl p-4 font-mono text-xs text-white placeholder-zinc-700 focus:outline-none focus:border-neogreen/50 focus:ring-1 focus:ring-neogreen/25 transition-all resize-y"
+                    placeholder="Paste your resume text (contact info, experience, projects, education, skills)..."
+                    rows={9}
+                    className="w-full bg-content2/40 border border-divider rounded-xl p-4 text-sm text-foreground placeholder-zinc-500 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-all resize-y"
                   />
                 </div>
-              )}
+              </div>
 
-              {activeTab === 'link' && (
-                <div>
-                  <label className="block text-[11px] font-semibold text-zinc-400 mb-2 uppercase tracking-wider">
-                    1. Enter Portfolio Link
+              {/* Tab Panel 3: Portfolio Link */}
+              <div role="tabpanel" aria-labelledby={linkTabId} hidden={activeTab !== 'link'}>
+                <div className="space-y-2">
+                  <label htmlFor={portfolioId} className="block text-xs font-medium text-zinc-300">
+                    1. Portfolio Website URL
                   </label>
                   <input
-                    type="text"
+                    id={portfolioId}
+                    type="url"
                     value={portfolioUrl}
                     onChange={(e) => setPortfolioUrl(e.target.value)}
-                    placeholder="https://your-portfolio-website.com"
-                    className="w-full bg-white/[0.01] border border-white/5 rounded-xl px-4 py-3.5 font-mono text-xs text-white placeholder-zinc-700 focus:outline-none focus:border-neogreen/50 focus:ring-1 focus:ring-neogreen/25 transition-all"
+                    placeholder="https://your-portfolio.com"
+                    className="w-full bg-content2/40 border border-divider rounded-xl px-4 py-3 text-sm text-foreground placeholder-zinc-500 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-all"
                   />
-                  <p className="text-[10px] text-zinc-500 mt-2.5 uppercase font-mono tracking-wider">
-                    System web crawler will fetch readable text bio, projects, and work info from this link.
+                  <p className="text-xs text-zinc-500">
+                    We will fetch readable bio, project descriptions, and work history from this page.
                   </p>
                 </div>
-              )}
+              </div>
 
-              {/* Job Description Textarea */}
-              <div>
-                <label className="block text-[11px] font-semibold text-zinc-400 mb-2 uppercase tracking-wider">
-                  2. Target Job Description (Optional)
+              {/* Job Description */}
+              <div className="space-y-2">
+                <label htmlFor={jobDescId} className="block text-xs font-medium text-zinc-300">
+                  2. Target Job Description <span className="text-zinc-500 font-normal">(Optional)</span>
                 </label>
                 <textarea
+                  id={jobDescId}
                   value={jobDescription}
                   onChange={(e) => setJobDescription(e.target.value)}
-                  placeholder="Paste destination job criteria, core technical keywords, and requirements to generate comparative alignment score..."
-                  rows={6}
-                  className="w-full bg-white/[0.01] border border-white/5 rounded-xl p-4 font-mono text-xs text-white placeholder-zinc-700 focus:outline-none focus:border-neogreen/50 focus:ring-1 focus:ring-neogreen/25 transition-all resize-y"
+                  placeholder="Paste the job description or key requirements to compute a tailored ATS match score..."
+                  rows={5}
+                  className="w-full bg-content2/40 border border-divider rounded-xl p-4 text-sm text-foreground placeholder-zinc-500 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-all resize-y"
                 />
               </div>
 
-              {/* Submit Trigger */}
+              {/* Submit Button */}
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-4 rounded-xl border border-white/10 bg-gradient-to-r from-neogreen to-necyan text-black font-extrabold uppercase shadow-sm hover:opacity-90 active:scale-[0.98] transition-all duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full py-3 px-5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-semibold shadow-[0_4px_14px_0_rgba(0,111,238,0.39)] active:scale-[0.98] transition-all duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-content1"
               >
-                {loading ? 'INGESTING FILES...' : 'EXECUTE AI RESUME VERIFICATION'}
+                <Sparkles className="w-4 h-4" />
+                <span>{loading ? 'Analyzing Resume...' : 'Run ATS Analysis'}</span>
               </button>
             </form>
           </div>
-        </div>
 
-        {/* Right Column: Execution History Log */}
-        <div className="space-y-6">
-          <div className="bg-white/[0.02] border border-white/5 p-6 rounded-2xl shadow-neo backdrop-blur-md h-full flex flex-col">
-            <h2 className="text-lg font-bold tracking-wide text-white mb-1.5 flex items-center gap-2">
-              <Clock className="w-5 h-5 text-neocyan" />
-              History Log
-            </h2>
-            <p className="text-zinc-500 text-xs font-mono mb-6 uppercase tracking-wider">
-              PREVIOUS EVALUATION PASSES RUN BY USER
-            </p>
+          {/* Right Column: History Card */}
+          <div className="heroui-card p-6 flex flex-col">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <Clock className="w-4 h-4 text-primary" />
+                <h2 className="text-base font-semibold text-foreground">Recent Scans</h2>
+              </div>
+              {history.length > 0 && (
+                <span className="px-2 py-0.5 rounded-full bg-content2 text-zinc-300 text-xs font-medium tabular-nums">
+                  {history.length}
+                </span>
+              )}
+            </div>
 
             {fetchingHistory ? (
-              <div className="flex-grow flex flex-col items-center justify-center py-10 font-mono text-xs text-zinc-500">
-                <div className="h-5 w-5 animate-spin rounded-full border-2 border-neocyan border-t-transparent mb-2"></div>
-                FETCHING SECURE ARCHIVES...
+              <div className="flex flex-col items-center justify-center py-14 text-xs text-zinc-400">
+                <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent mb-3" />
+                Loading history...
               </div>
             ) : history.length === 0 ? (
-              <div className="flex-grow flex flex-col items-center justify-center py-12 border border-dashed border-white/10 rounded-xl bg-white/[0.01] text-center">
-                <FileSpreadsheet className="w-8 h-8 text-zinc-700 mb-3" />
-                <p className="text-xs uppercase font-bold text-zinc-500">No previous logs found</p>
-                <p className="text-[9px] text-zinc-600 mt-1 uppercase font-mono tracking-wider">Run analysis to build ledger</p>
+              <div className="flex flex-col items-center justify-center py-12 px-4 border border-dashed border-divider rounded-xl bg-content2/20 text-center">
+                <FileSpreadsheet className="w-8 h-8 text-zinc-600 mb-2.5" />
+                <p className="text-sm font-medium text-zinc-300">No scans yet</p>
+                <p className="text-xs text-zinc-500 mt-1">
+                  Your completed resume evaluations will appear here.
+                </p>
               </div>
             ) : (
-              <div className="space-y-3 overflow-y-auto max-h-[500px] pr-2">
+              <div className="space-y-2.5 overflow-y-auto max-h-[520px] pr-1">
                 {history.map((item) => (
                   <div
                     key={item.id}
-                    className="p-4 rounded-xl border border-white/5 bg-white/[0.01] hover:bg-white/[0.02] hover:border-white/10 transition-all flex items-center justify-between group shadow-sm"
+                    className="p-3.5 rounded-xl border border-divider bg-content2/30 hover:bg-content2/60 hover:border-zinc-600 transition-all flex items-center justify-between gap-3 group"
                   >
-                    <div 
+                    <button
+                      type="button"
                       onClick={() => navigate('results', { id: item.id })}
-                      className="min-w-0 pr-3 flex-grow cursor-pointer"
+                      className="min-w-0 flex-grow text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg"
                     >
-                      <h4 className="font-semibold text-xs text-white truncate max-w-[150px]">
-                        {item.fileName}
-                      </h4>
-                      <p className="text-[9px] text-zinc-500 mt-1 font-mono uppercase tracking-wider">
+                      <p className="font-medium text-sm text-foreground truncate flex items-center gap-1.5">
+                        <span className="truncate">{item.fileName}</span>
+                        <ChevronRight className="w-3.5 h-3.5 text-zinc-500 opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+                      </p>
+                      <p className="text-xs text-zinc-500 mt-0.5 tabular-nums">
                         {new Date(item.createdAt).toLocaleDateString(undefined, {
                           month: 'short',
                           day: 'numeric',
                           year: 'numeric'
                         })}
                       </p>
-                    </div>
+                    </button>
 
-                    <div className="flex items-center gap-2.5 shrink-0">
-                      <div className={`px-2.5 py-1 rounded-md border text-xs font-mono font-bold shadow-sm ${getScoreColorClass(item.atsScore)}`}>
-                        {item.atsScore}%
-                      </div>
-                      <button
-                        onClick={(e) => handleDeleteHistory(e, item.id)}
-                        className="p-1.5 rounded-lg border border-white/5 hover:border-rose-500/30 hover:bg-rose-500/10 text-zinc-500 hover:text-rose-400 transition-all cursor-pointer"
-                        title="Delete log"
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span
+                        className={`px-2.5 py-1 rounded-full border text-xs font-semibold tabular-nums ${getScoreChipClass(item.atsScore)}`}
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        {item.atsScore}%
+                      </span>
+                      <button
+                        type="button"
+                        onClick={(e) => handleDeleteHistory(e, item.id)}
+                        aria-label={`Delete ${item.fileName}`}
+                        className="p-1.5 rounded-lg text-zinc-500 hover:text-danger hover:bg-danger/15 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
+                        title="Delete record"
+                      >
+                        <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
                   </div>
@@ -425,33 +457,48 @@ const Dashboard = () => {
             )}
           </div>
         </div>
-
       </div>
 
-      {/* Cyber Fullscreen Processing Overlay */}
+      {/* HeroUI Processing Modal */}
       {loading && (
-        <div className="fixed inset-0 z-50 bg-[#040407cc]/95 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-zinc-950 border border-white/10 max-w-lg w-full p-8 rounded-2xl shadow-lg relative overflow-hidden font-mono">
-            <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.01)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.01)_1px,transparent_1px)] bg-[size:1.5rem_1.5rem] opacity-20 animate-pulse pointer-events-none"></div>
-
-            <BrainCircuit className="w-14 h-14 mx-auto mb-6 text-neogreen animate-pulse" />
-            
-            <h3 className="text-lg font-bold uppercase text-white tracking-wide mb-2">
-              Scanning transcript matrix...
-            </h3>
-            
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-white/5 bg-white/5 text-[9px] font-bold text-neogreen mb-6">
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              ACTIVE ENGINE: {activeEngine.provider.toUpperCase()} ({activeEngine.model})
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="analyzing-modal-title"
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4"
+        >
+          <div className="heroui-card max-w-md w-full p-7 text-center space-y-5">
+            <div className="w-14 h-14 mx-auto rounded-2xl bg-primary/15 border border-primary/25 flex items-center justify-center text-primary">
+              <BrainCircuit className="w-7 h-7 animate-pulse" />
             </div>
 
-            <div className="space-y-3.5 text-left bg-black/40 p-5 rounded-xl border border-white/5 text-[10px] leading-relaxed text-zinc-400">
-              <p className="flex items-center gap-2 text-neogreen font-semibold">
-                <span className="inline-block w-1.5 h-1.5 rounded-full bg-neogreen animate-ping"></span>
-                [STATUS] Processing resume input vectors...
+            <div>
+              <h3 id="analyzing-modal-title" className="text-lg font-bold text-foreground">
+                Analyzing your resume
+              </h3>
+              <p className="text-xs text-zinc-400 mt-1">
+                Evaluating structure, keywords, and quantifiable impact
               </p>
-              <p>[STATUS] Injecting evaluation rules for: <span className="text-white font-semibold">"{user?.targetJobRole || 'Software Engineering'}"</span></p>
-              <p className="text-necyan font-semibold">[INFO] Fetching evaluations from AI interface. This can take up to 45 seconds on Render cold starts...</p>
+            </div>
+
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-success/15 border border-success/25 text-xs font-medium text-success">
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              <span>
+                {activeEngine.provider.toUpperCase()} · {activeEngine.model}
+              </span>
+            </div>
+
+            <div className="text-left bg-content2/50 border border-divider rounded-xl p-4 space-y-2.5 text-xs text-zinc-300">
+              <p className="flex items-center gap-2 text-primary font-medium">
+                <span className="w-2 h-2 rounded-full bg-primary animate-ping" />
+                Extracting resume content &amp; formatting signals...
+              </p>
+              <p className="text-zinc-400">
+                Target role: <span className="text-foreground font-medium">{user?.targetJobRole || 'Software Engineering'}</span>
+              </p>
+              <p className="text-zinc-500">
+                This usually takes 5–15 seconds (up to 45s if the backend is waking up).
+              </p>
             </div>
           </div>
         </div>
