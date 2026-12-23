@@ -35,6 +35,8 @@ const Dashboard = () => {
   const [error, setError] = useState('');
   const [history, setHistory] = useState([]);
   const [fetchingHistory, setFetchingHistory] = useState(true);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
   const [activeEngine, setActiveEngine] = useState({ provider: 'gemini', model: 'gemini-3.5-flash' });
 
   const fileInputRef = useRef(null);
@@ -167,17 +169,26 @@ const Dashboard = () => {
     }
   };
 
-  const handleDeleteHistory = async (e, id) => {
+  const handleDeleteHistory = (e, item) => {
     e.preventDefault();
     e.stopPropagation();
-    if (!window.confirm('Are you sure you want to permanently delete this analysis record?')) return;
+    setDeleteTarget({ id: item.id, fileName: item.fileName });
+  };
+
+  const confirmDeleteHistory = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
 
     try {
-      await axios.delete(`${API_URL}/api/resume/${id}`, getAuthHeaders());
-      setHistory((prev) => prev.filter((item) => item.id !== id));
+      await axios.delete(`${API_URL}/api/resume/${deleteTarget.id}`, getAuthHeaders());
+      setHistory((prev) => prev.filter((item) => item.id !== deleteTarget.id));
+      setDeleteTarget(null);
     } catch (err) {
       console.error('Failed to delete history record:', err);
-      alert(err.response?.data?.error || 'Failed to delete record');
+      setError(err.response?.data?.error || 'Failed to delete record.');
+      setDeleteTarget(null);
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -478,7 +489,7 @@ const Dashboard = () => {
                       </span>
                       <button
                         type="button"
-                        onClick={(e) => handleDeleteHistory(e, item.id)}
+                        onClick={(e) => handleDeleteHistory(e, item)}
                         aria-label={`Delete ${item.fileName}`}
                         className="p-1.5 rounded-lg text-muted hover:text-danger hover:bg-danger/15 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
                         title="Delete record"
@@ -527,6 +538,54 @@ const Dashboard = () => {
               <p className="text-muted">
                 This usually takes 5–15 seconds (up to 45s if the backend is waking up).
               </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* In-App Delete Scan Confirmation Modal */}
+      {deleteTarget && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-modal-title"
+          onClick={() => !deleting && setDeleteTarget(null)}
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="heroui-card max-w-sm w-full p-6 text-center space-y-5"
+          >
+            <div className="w-12 h-12 mx-auto rounded-2xl bg-danger/15 border border-danger/25 flex items-center justify-center text-danger">
+              <Trash2 className="w-5 h-5" />
+            </div>
+
+            <div className="space-y-1.5">
+              <h3 id="delete-modal-title" className="text-lg font-bold text-foreground">
+                Delete this scan?
+              </h3>
+              <p className="text-xs sm:text-sm text-muted leading-relaxed break-words">
+                <span className="font-medium text-foreground">{deleteTarget.fileName}</span> will be permanently removed from your scan history.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 pt-1">
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={() => setDeleteTarget(null)}
+                className="py-2.5 px-4 rounded-xl bg-content2 hover:bg-content3 border border-divider text-foreground text-sm font-medium transition-all active:scale-[0.98] cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={confirmDeleteHistory}
+                className="py-2.5 px-4 rounded-xl bg-danger hover:bg-danger/90 text-danger-foreground text-sm font-semibold transition-all active:scale-[0.98] cursor-pointer disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
+              >
+                {deleting ? 'Deleting...' : 'Delete'}
+              </button>
             </div>
           </div>
         </div>
