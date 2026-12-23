@@ -1,12 +1,16 @@
 import React, { useContext } from 'react';
 import { AuthProvider, AuthContext } from './context/AuthContext.jsx';
 import Navbar from './components/Navbar.jsx';
+import Footer from './components/Footer.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import LandingPage from './pages/LandingPage.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import ResultsView from './pages/ResultsView.jsx';
+import TermsPage from './pages/TermsPage.jsx';
+import PrivacyPage from './pages/PrivacyPage.jsx';
+import ContactPage from './pages/ContactPage.jsx';
 
 function MainLayout() {
   const { screen, loading, token } = useContext(AuthContext);
@@ -27,6 +31,9 @@ function MainLayout() {
             {screen === 'landing' && <LandingPage />}
             {screen === 'login' && <Login />}
             {screen === 'register' && <Register />}
+            {screen === 'terms' && <TermsPage />}
+            {screen === 'privacy' && <PrivacyPage />}
+            {screen === 'contact' && <ContactPage />}
             {screen === 'dashboard' && (
               <ProtectedRoute>
                 <Dashboard />
@@ -40,6 +47,7 @@ function MainLayout() {
           </>
         )}
       </div>
+      <Footer />
     </div>
   );
 }

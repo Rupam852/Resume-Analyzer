@@ -384,17 +384,6 @@ const LandingPage = () => {
           </div>
         </section>
       </main>
-
-      {/* Footer */}
-      <footer className="w-full border-t border-divider bg-content1/60 py-6 relative z-10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted">
-          <span>© 2026 ResumeAnalyzer.AI. All rights reserved.</span>
-          <span className="inline-flex items-center gap-1.5 text-subtle">
-            <span className="w-1.5 h-1.5 rounded-full bg-success" />
-            ATS Parser &amp; Portfolio Crawler Active
-          </span>
-        </div>
-      </footer>
     </div>
   );
 };

@@ -18,6 +18,7 @@ export const AuthProvider = ({ children }) => {
   const navigate = (targetScreen, targetParams = {}) => {
     setScreen(targetScreen);
     setParams(targetParams);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const API_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000';
